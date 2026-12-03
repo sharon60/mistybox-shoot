@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <base href="https://sharon60.github.io/mistybox-prototype/">
+<script>(()=>{const HERE=location.href.split("#")[0];for(const k of ["pushState","replaceState"]){const f=history[k].bind(history);history[k]=(st,t,u)=>f(st,t,u==null?u:new URL(String(u),String(u).startsWith("#")?HERE:document.baseURI).href.replace(/^https:\/\/sharon60\.github\.io\/mistybox-prototype\/(#|$)/,HERE+"$1"))}addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='#']");if(a)a.href=HERE+a.getAttribute("href")},true)})()</script>
 <meta name="mb-build" content="1796226774"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -4603,11 +4604,7 @@ html.desk:has(#reveal.on) #scr#scr#scr#scr .inside4,html.desk:has(#reveal.on) #s
  MQ.addEventListener('change',apply);addEventListener('resize',()=>{if(R.classList.contains('desk'))hex()});apply();setInterval(sync,300);sync();
 })();
 </script>
-<script id="mb-autoupdate">/* GitHub Pages caches the page for up to 10 min: if a newer build is live, reload once (2026-11-25) */
-(()=>{const cur=document.querySelector('meta[name=mb-build]')?.content;if(!cur)return;
- const chk=()=>fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/name="mb-build" content="(\d+)"/.exec(t);
-  if(m&&m[1]!==cur){let k='mbReloaded'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}location.reload()}}).catch(()=>{});
- setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
+
 <script id="pk-dust-js">/* dust motes drifting in the pick-a-box light beam */
 function pkDust(pk){const cv=pk.querySelector('.pk-dust');if(!cv)return;const g=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let W=0,H=0,P=[],dpr=Math.min(2,devicePixelRatio||1);
  const SPR=pkDust.spr||(pkDust.spr=(()=>{const c=document.createElement('canvas'),n=64;c.width=c.height=n;const x=c.getContext('2d'),gr=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);gr.addColorStop(0,'rgba(245,248,255,1)');gr.addColorStop(.22,'rgba(235,240,255,.95)');gr.addColorStop(.45,'rgba(220,230,255,.35)');gr.addColorStop(1,'rgba(220,230,255,0)');x.fillStyle=gr;x.fillRect(0,0,n,n);return c})());   // perf 2026-11-30: no per-mote shadowBlur
