@@ -2261,7 +2261,21 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
  // geometry of the open box on screen (from the 3D render): centre, front-wall top edge, depth of the inside
  let GEO=null;const L=()=>{const q=rv.getBoundingClientRect(),k=q.width/rv.offsetWidth||1;return{x:v=>(v-q.left)/k,y:v=>(v-q.top)/k,s:v=>v/k}};
  const geo=()=>{if(GEO)return GEO;const r=window.MB3D&&window.MB3D.lastReveal,c=L();return r&&r.w>20?{cx:c.x(r.cx),edge:c.y(r.y0+r.h*.3),depth:c.s(r.h*.34),iw:c.s(r.w*.6)}:{cx:cx,edge:hY,depth:BH*.32,iw:BW*.55}};
- const motes=dt=>{pg.clearRect(0,0,W,H);pgB.clearRect(0,0,W,H);const G=geo(),R0=G.iw*.5;
+ // electric serpents (2026-12-06, Sharon): instead of green particles, glowing electric strands wind around the open box like snakes,
+ // orbiting in both directions, crackling slightly, passing in front of and behind it; brighter while the beam fires and at the lock
+ const SERP=Array.from({length:6},(_,k)=>({col:['#1eff87','#8bffc1'],ph:k*1.05,w:(k%2?-1:1)*(1.1+.25*k),h:[-.35,.15,.55,.85,.35,-.05][k],tilt:[.18,-.12,.08,-.2,.14,-.06][k],span:1.9+.25*(k%3),wv:9+3*k,amp:.045+.012*k}));let SE=0,ST=0;
+ const motes=dt=>{pg.clearRect(0,0,W,H);pgB.clearRect(0,0,W,H);const G=geo();ST+=dt;SE+=((emit>0?Math.min(1,emit/2.2):0)-SE)*Math.min(1,dt*2.5);   // only once the box is open (Sharon: none while it is closed)if(SE<.01)return;
+  const rx=G.iw*1.12,ry=rx*.26,boost=emit>3?1.35:1;
+  for(const sp of SERP){const yc=G.edge+G.depth*sp.h,N=34;let prev=null;
+   for(let i=0;i<=N;i++){const u=i/N,th=sp.ph+sp.w*ST+sp.span*u,cs=Math.cos(th),sn=Math.sin(th),wig=Math.sin(u*sp.wv+ST*7+sp.ph)*rx*sp.amp,jit=(Math.random()-.5)*rx*.022,
+     x=G.cx+cs*rx,y=yc+sn*ry+cs*rx*sp.tilt+wig+jit,front=sn>0,al=Math.sin(Math.PI*u)*SE*boost;
+    if(prev){const ctx=front?pg:pgB;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(x,y);
+     ctx.globalAlpha=Math.min(1,.22*al);ctx.strokeStyle=sp.col[0];ctx.lineWidth=7*(front?1:.7);ctx.stroke();
+     ctx.globalAlpha=Math.min(1,.75*al);ctx.strokeStyle=sp.col[1];ctx.lineWidth=2.2*(front?1:.7);ctx.stroke();
+     ctx.globalAlpha=Math.min(1,.9*al);ctx.strokeStyle='#ffffff';ctx.lineWidth=.8;ctx.stroke()}
+    prev=[x,y]}}
+  pg.globalAlpha=1;pgB.globalAlpha=1};
+ const motesOld=dt=>{pg.clearRect(0,0,W,H);pgB.clearRect(0,0,W,H);const G=geo(),R0=G.iw*.5;
   if(emit>0){burst=Math.max(0,burst-dt);if(Math.random()<dt*1.2)burst=.2+Math.random()*.4;
    acc+=emit*60*dt*(.4+Math.random()*1.2)*(burst>0?2.2:1);while(acc>=1){acc--;
     PT.push({th:Math.random()*6.283,w:(1.6+Math.random()*1.6)*(Math.random()<.85?1:-.6),r:R0*(.15+Math.random()*.5),gr:R0*(.55+Math.random()*1.1),
@@ -2295,7 +2309,7 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
   if(phase===2.5){if(t>=T_HOLO+EMD){emEnd();phase=3}else drawEm(t)}
   if(phase===2.9){phase=3;layStrip(stripAt(t));holo.classList.add('on');if(CV_OK){try{cvGeom();CV_ON=true;holo.classList.add('cv');drawCv(stripAt(t))}catch(e){CV_ON=false}}}
   if(phase===3){if(CV_ON)drawCv(stripAt(t));else layStrip(stripAt(t));if(TEN&&t>=T_CUT){TEN.cut();TEN=null;SFX.brake()}
-   if(t>=T_LOCK){phase=4;TEN&&TEN.cut();TEN=null;if(CV_ON){CV_ON=false;LY.forEach(n=>n.classList.remove('cur'));lastC=-1}layStrip(WI);holo.classList.remove('cv');show(win,true);SFX.reveal(win.tier);rv.style.setProperty('--rc',RC[win.tier]);emit=4;try{navigator.vibrate&&navigator.vibrate([20,40,40])}catch(e){}}}
+   if(t>=T_LOCK){phase=4;TEN&&TEN.cut();TEN=null;if(CV_ON){CV_ON=false;LY.forEach(n=>n.classList.remove('cur'));lastC=-1}layStrip(WI);holo.classList.remove('cv');show(win,true);SFX.reveal(win.tier);try{window.MBConfetti&&MBConfetti()}catch(e){}rv.style.setProperty('--rc',RC[win.tier]);emit=4;try{navigator.vibrate&&navigator.vibrate([20,40,40])}catch(e){}}}
   // 5) the chosen watch: transition to its screen
   if(phase===4&&t>=T_CLOSE){phase=5;closeup()}
   if(phase===5&&t>=T_DONE){phase=6;emit=0;finish();return}
@@ -3018,7 +3032,7 @@ function frame(){ requestAnimationFrame(frame);
     active.rotation.y = (GY.on ? .05 : .16) * Math.sin(t * .45) + tiltX * .6 + GY.sx * .75 + (1 - e) * 1.4;
     active.rotation.x = tiltY * .12 + GY.sy * .22;
     active.position.y = .05 * Math.sin(t * 1.35); }
-    active.scale.setScalar(.55 + .45 * e);
+    active.scale.setScalar((.55 + .45 * e) * (FLOATFX ? .82 : 1));   // 2026-12-06 Sharon: hero box was too big -> 82%
     if(pending){ active.scale.setScalar(1 - .4 * swapT); active.rotation.y -= swapT * 1.2 } }
   R.render(S, cam); heroGlow.render(S, cam, .55); }
 
@@ -3366,7 +3380,7 @@ frame();
   nz(t,.55,'bandpass',700,5200,.9,.16*big,.03,true);nz(t+.04,.8,'highpass',3000,9000,.7,.06*big,.02,true);   /* 2026-12-06 Sharon: no low pitch-drop boom (sounded like a fart) -> airy rise */
   [0,.011,.022].forEach(o=>nz(t+o,.16,'bandpass',1500,1200,1.2,.08*big,.002,true));
   // crash: long bright noise decay
-  nz(t,2.6+.4*k,'highpass',7000,4500,.6,.075*big,.004,true);
+  /* crash noise removed 2026-12-06 */
   // wide chord: 7-voice supersaw, filter blooms open, pumping
   const g=AC.createGain(),pump=AC.createGain(),lp=AC.createBiquadFilter(),D=3.2+.4*k;lp.type='lowpass';lp.Q.value=2;lp.frequency.setValueAtTime(700,t);lp.frequency.exponentialRampToValueAtTime(4200,t+.35);lp.frequency.exponentialRampToValueAtTime(1800,t+D);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.085*big,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+D);const beat=60/128;pump.gain.setValueAtTime(1,t);for(let q=t+beat;q<t+D;q+=beat){pump.gain.setValueAtTime(.35,q);pump.gain.linearRampToValueAtTime(1,q+beat*.75)}
@@ -3980,7 +3994,7 @@ if(document.getElementById('boot'))addEventListener('mb-booted',go,{once:true});
   [263,400,421,474,587,845,1123,1587].forEach(f=>{const o=AC.createOscillator();o.type='square';o.frequency.value=f*2.1;o.connect(mg);o.start(t);o.stop(t+4.3)});
   noise(out,L,t,4.6,'highpass',6000,4200,.5,.3,.002);noise(out,L,t,1.2,'bandpass',9000,7000,1,.08,.002);
   noise(out,L,t+.5,3.4,'highpass',8000,8000,.6,.07,.4)};     // ride shimmer swelling after the hit
- const baseReveal=SFX.reveal;SFX.reveal=function(tier){TK.on=false;clearTimeout(TK.to);const r=baseReveal.apply(SFX,arguments);const k=Math.max(0,TIERS.length-1-TIERS.indexOf(tier));crash(.62+.05*k);return r};
+ const baseReveal=SFX.reveal;SFX.reveal=function(tier){TK.on=false;clearTimeout(TK.to);const r=baseReveal.apply(SFX,arguments);const k=Math.max(0,TIERS.length-1-TIERS.indexOf(tier));/* cymbal crash removed 2026-12-06 (Sharon) */return r};
  window.MBTechno={crash}})();
 </script>
 <script>
@@ -4728,12 +4742,12 @@ function pkDust(pk){const cv=pk.querySelector('.pk-dust');if(!cv)return;const g=
 #scr #gpShopBtn{overflow:visible}
 #scr #gpShopBtn .gp-chev{position:absolute;left:-15px;top:16px;width:14px;height:14px;color:#fff;opacity:.85;display:block!important}
 /* 9. new order: title → values → OPEN → what's inside → gift */
-html:not(.desk) #scr .gline.g1{translate:0 -98px}
-html:not(.desk) #scr .vals{translate:0 -102px}
-html:not(.desk) #scr .gline.g2{translate:0 -102px}
-html:not(.desk) #scr #buy.cta{translate:0 -114px}
-html:not(.desk) #scr #inside4{translate:0 120px}
-html:not(.desk) #scr .gift{translate:0 -8px}
+html:not(.desk) #scr .gline.g1{translate:0 calc(-98*var(--U,1px))}
+html:not(.desk) #scr .vals{translate:0 calc(-102*var(--U,1px))}
+html:not(.desk) #scr .gline.g2{translate:0 calc(-102*var(--U,1px))}
+html:not(.desk) #scr #buy.cta{translate:0 calc(-114*var(--U,1px))}
+html:not(.desk) #scr #inside4{translate:0 calc(120*var(--U,1px))}
+html:not(.desk) #scr .gift{translate:0 calc(-8*var(--U,1px))}
 html:not(.desk) #scr#scr#scr#scr .t{text-align:center!important}html:not(.desk) #scr#scr#scr#scr #name{display:inline-block;text-align:center!important}
 
 /* 2026-12-06 (Sharon) pick screen: natural light. No cone, no dust. A large soft overhead source (like a softbox) that falls off gently,
@@ -4845,6 +4859,31 @@ SFX.brake=function(){if(!(S.sound&&ac()))return;const t=AC.currentTime,d=1.3,NT=
  const L=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,L,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;const n=AC.createBufferSource();n.buffer=b;
  const nf=AC.createBiquadFilter();nf.type='bandpass';nf.Q.value=.7;nf.frequency.setValueAtTime(400,t);nf.frequency.exponentialRampToValueAtTime(2400,t+d);const ng=AC.createGain();ng.gain.setValueAtTime(.008,t);ng.gain.linearRampToValueAtTime(.06,t+d*.95);ng.gain.linearRampToValueAtTime(0,t+d);n.connect(nf).connect(ng).connect(out_);n.start(t);n.stop(t+d);
  const r=AC.createOscillator(),rg=AC.createGain();r.type='sine';r.frequency.setValueAtTime(NT(57),t);r.frequency.exponentialRampToValueAtTime(NT(69),t+d);rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(.035,t+d*.95);rg.gain.linearRampToValueAtTime(0,t+d);r.connect(rg).connect(out_);r.start(t);r.stop(t+d+.05)};
+</script>
+<script id="stack-1206">
+/* 2026-12-06: home order (name, values, OPEN, What's Inside, gift) is stacked by measuring, not fixed offsets, so it holds on every phone size.
+   Gaps are the approved 390x844 design, in --U units. */
+(()=>{const q=s=>document.querySelector(s),GAP={g1:13.1,vals:23.2,g2:10.5,buy:24.5,in4:10.6,gift:15.7};let raf=0;
+ const run=()=>{raf=0;if(document.documentElement.classList.contains('desk'))return;const scr=q('#scr'),name=q('#name'),vals=q('#scr .vals'),buy=q('#buy'),in4=q('#inside4'),gift=q('#scr .gift'),g1=q('#scr .gline.g1'),g2=q('#scr .gline.g2');
+  if(!scr||!name||!vals||!buy||!in4)return;const U=parseFloat(getComputedStyle(scr).getPropertyValue('--U'))||1,els=[vals,buy,in4,gift,g1,g2].filter(Boolean);
+  els.forEach(e=>e.style.translate='0px');const R=e=>e.getBoundingClientRect(),nb=R(name).bottom;
+  const set=(e,d)=>{if(e)e.style.translate='0 '+d.toFixed(1)+'px'};
+  const rv=R(vals),dv=nb+GAP.vals*U-rv.top;set(vals,dv);if(g1)set(g1,nb+GAP.g1*U-R(g1).top);const vb=rv.bottom+dv;if(g2)set(g2,vb+GAP.g2*U-R(g2).top);
+  const rb=R(buy),db=vb+GAP.buy*U-rb.top;set(buy,db);const bb=rb.bottom+db;const ri=R(in4),di=bb+GAP.in4*U-ri.top;set(in4,di);if(gift){const ib=ri.bottom+di;set(gift,ib+GAP.gift*U-R(gift).top)}};
+ const go=()=>{if(!raf)raf=requestAnimationFrame(run)};
+ addEventListener('resize',go);addEventListener('mb-booted',()=>{go();setTimeout(go,400)});document.fonts&&document.fonts.ready.then(go);
+ new MutationObserver(go).observe(document.body,{subtree:true,childList:true,attributeFilter:['class']});setTimeout(go,300);setTimeout(go,1500)})();
+</script>
+<script id="confetti-1206">
+/* 2026-12-06 Sharon: green confetti bursts when the watch is revealed */
+window.MBConfetti=function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas'),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+ c.width=W*dpr;c.height=H*dpr;c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999';document.body.appendChild(c);const g=c.getContext('2d');g.scale(dpr,dpr);
+ const COL=['#1eff87','#19b85f','#8bffc1','#0a8a42','#3dffa0','#d9ffe9'],cx=W/2,cy=H*.36,P=[];
+ for(let i=0;i<230;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.7,v=420+Math.random()*820;P.push({x:cx+(Math.random()-.5)*40,y:cy+(Math.random()-.5)*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:10+Math.random()*9,r:Math.random()*6.28,vr:(Math.random()-.5)*14,fl:Math.random()*6.28,c:COL[i%COL.length],l:2.2+Math.random()*1.3})}
+ let last=performance.now(),T=0;const step=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;g.clearRect(0,0,W,H);let alive=0;
+  for(const p of P){p.l-=dt;if(p.l<=0)continue;alive++;p.vy+=900*dt;p.vx*=1-1.6*dt;p.vy*=1-1.1*dt;p.x+=p.vx*dt+Math.sin(T*6+p.fl)*18*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+   g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(1,Math.cos(T*9+p.fl));g.globalAlpha=Math.min(1,p.l*1.5);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}
+  if(alive)requestAnimationFrame(step);else c.remove()};requestAnimationFrame(step)};
 </script>
 
 <style>
