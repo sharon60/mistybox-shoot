@@ -4661,11 +4661,17 @@ function pkDust(pk){const cv=pk.querySelector('.pk-dust');if(!cv)return;const g=
 /* 3. WHAT'S INSIDE: centred heading, clean 4-up grid */
 #scr .inside4{height:auto!important}#scr .inside4:before,#scr .inside4:after{display:none!important}
 #scr .inside4 .wi-h{display:block;text-align:center;font:700 calc(10.5*var(--U))/1 'MistyBox Display',Archivo,sans-serif;font-stretch:125%;letter-spacing:.32em;color:rgba(255,255,255,.62);margin:calc(4*var(--U)) 0 calc(5*var(--U))}
-#scr .inside4 .wi-g{display:grid;grid-template-columns:repeat(4,1fr);padding:0 calc(22*var(--U))}
-#scr .inside4 .wi-i{display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--U))}
+#scr .inside4 .wi-h{background:none;border:0;width:100%;cursor:pointer;padding:0}
+#scr .inside4 .wi-mq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#scr .inside4 .wi-tr{display:flex;width:max-content;animation:wiRun 40s linear infinite}
+#scr .inside4 .wi-mq:active .wi-tr{animation-play-state:paused}
+@keyframes wiRun{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#scr .inside4 .wi-tr{animation:none}}
+#scr .inside4 .wi-i{flex:none;width:calc(86*var(--U));display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--U));background:none;border:0;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#scr .inside4 .wi-i:active{opacity:.7}
 #scr .inside4 .wi-i .ph{width:calc(42*var(--U));height:calc(42*var(--U));display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,rgba(60,220,130,.16),rgba(60,220,130,0))}
 #scr .inside4 .wi-i img{width:calc(38*var(--U));height:calc(38*var(--U));object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
-#scr .inside4 .wi-i span{font:500 calc(10*var(--U))/1.2 Montserrat,sans-serif;color:rgba(255,255,255,.78)}
+#scr .inside4 .wi-i .br{font:500 calc(10*var(--U))/1.2 Montserrat,sans-serif;color:rgba(255,255,255,.78);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #scr .inside4 .wi-i b{font:700 calc(11.5*var(--U))/1.2 Montserrat,sans-serif;color:#fff}
 /* 4. remove the blurry top spotlight + beams; keep only a soft floor glow under the box */
 #hero .stagefx{background:radial-gradient(44% 10% at 50% 86%,rgba(25,184,95,.34),rgba(0,0,0,0) 72%)!important;filter:blur(4px)!important;animation:none!important}
@@ -4706,11 +4712,13 @@ function pkDust(pk){const cv=pk.querySelector('.pk-dust');if(!cv)return;const g=
 #scr #gpShopBtn{overflow:visible}
 #scr #gpShopBtn .gp-chev{position:absolute;left:-15px;top:16px;width:14px;height:14px;color:#fff;opacity:.85;display:block!important}
 /* 9. new order: title → values → OPEN → what's inside → gift */
-html:not(.desk) #scr .gline.g1{translate:0 -90px}
-html:not(.desk) #scr .vals{translate:0 -94px}
-html:not(.desk) #scr .gline.g2{translate:0 -94px}
-html:not(.desk) #scr #buy.cta{translate:0 -106px}
-html:not(.desk) #scr #inside4{translate:0 128px}
+html:not(.desk) #scr .gline.g1{translate:0 -98px}
+html:not(.desk) #scr .vals{translate:0 -102px}
+html:not(.desk) #scr .gline.g2{translate:0 -102px}
+html:not(.desk) #scr #buy.cta{translate:0 -114px}
+html:not(.desk) #scr #inside4{translate:0 120px}
+html:not(.desk) #scr .gift{translate:0 -8px}
+html:not(.desk) #scr#scr#scr#scr .t{text-align:center!important}html:not(.desk) #scr#scr#scr#scr #name{display:inline-block;text-align:center!important}
 
 /* 2026-12-06 (Sharon) pick screen: natural light. No cone, no dust. A large soft overhead source (like a softbox) that falls off gently,
    a faint neutral pool on the floor, matte-black stage with fine grain, soft vignette */
@@ -4736,11 +4744,14 @@ html:not(.desk) #scr #inside4{translate:0 128px}
 (()=>{
  // WHAT'S INSIDE: centred heading + 4-up grid; rebuilt whenever the app re-renders the strip
  const el=document.getElementById('inside4');
- const build=()=>{if(!el.querySelector('.mqt'))return;const its=[...el.querySelectorAll('.mqt .it')].slice(0,4);
-  el.innerHTML='<button type="button" class="wi-h" aria-label="What’s inside: see every watch in this box" style="background:none;border:0;width:100%;cursor:pointer">WHAT’S INSIDE?</button><div class="wi-g">'+its.map(i=>{const img=i.querySelector('img'),sp=i.querySelector('span'),b=i.querySelector('b');return '<div class="wi-i" data-w="'+(i.dataset.w||'')+'" data-b="'+(i.dataset.b||'')+'"><div class="ph"><img src="'+(img?img.getAttribute('src'):'')+'" alt=""></div><span>'+(sp?sp.textContent:'')+'</span><b>'+(b?b.textContent:'')+'</b></div>'}).join('')+'</div>'};
- // the app's own #inside4 onclick still opens a watch via [data-w]; the heading opens the full list
+ const build=()=>{const src=el.querySelector('.mqt');if(!src)return;const dur=parseFloat(src.style.animationDuration)||40;const its=[...src.querySelectorAll('.it')];
+  el.innerHTML='<button type="button" class="wi-h" aria-label="What’s inside: see every watch in this box">WHAT’S INSIDE?</button><div class="wi-mq"><div class="wi-tr" style="animation-duration:'+dur+'s">'+its.map(i=>{const img=i.querySelector('img'),sp=i.querySelector('span'),b=i.querySelector('b');return '<button type="button" class="wi-i" aria-label="See every watch in this box"><span class="ph"><img src="'+(img?img.getAttribute('src'):'')+'" alt=""></span><span class="br">'+(sp?sp.textContent:'')+'</span><b>'+(b?b.textContent:'')+'</b></button>'}).join('')+'</div></div>'};
+ // any tap on the strip (heading or a watch) opens the full list
  if(el){build();new MutationObserver(build).observe(el,{childList:true});
-  el.addEventListener('click',e=>{if(e.target.closest('.wi-h')&&typeof openInsidePage==='function')openInsidePage(cur)})}
+  el.addEventListener('click',e=>{if(e.target.closest('.wi-h,.wi-i')&&typeof openInsidePage==='function'){e.stopPropagation();openInsidePage(cur)}},true)}
+ // box name: one fixed, small size for every box (sized so the longest name, MASTERPIECE, fits on one line)
+ window.fitTitle=function(){const h=document.getElementById('name');if(!h)return;h.style.setProperty('white-space','nowrap','important');h.style.setProperty('font-size','calc(30*var(--U,1px))','important');const sc=document.getElementById('scr');if(sc)sc.style.setProperty('--nh','0px')};
+ try{fitTitle()}catch(e){}
  // grid-line hooks for the new order
  const g=[...document.querySelectorAll('#scr .gline')];if(g[0])g[0].classList.add('g1');if(g[1])g[1].classList.add('g2');
  // matte paint + hairline honeycomb layers
