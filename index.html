@@ -3279,9 +3279,9 @@ frame();
   // soft muffled 'poof' per watch leaving the box (2026-11-20): low-passed noise puff + a tiny low thump, one shared noise buffer
   poofs(ds){if(!on())return;const t=AC.currentTime+.02,sr=AC.sampleRate,NB=SFX._pb||(SFX._pb=(()=>{const b=AC.createBuffer(1,Math.floor(sr*.5),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})());
    ds.forEach((d,i)=>{const st=t+d,v=(.55+Math.random()*.45)*(i<2?1.5:1);
-    const n=AC.createBufferSource();n.buffer=NB;n.playbackRate.value=.75+Math.random()*.5;const f=AC.createBiquadFilter();f.type='lowpass';f.Q.value=.6;f.frequency.setValueAtTime(1300,st);f.frequency.exponentialRampToValueAtTime(150,st+.2);
+    const n=AC.createBufferSource();n.buffer=NB;n.playbackRate.value=.75+Math.random()*.5;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(900,st);f.frequency.exponentialRampToValueAtTime(3200,st+.2);
     const g=AC.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.045*v,st+.006);g.gain.exponentialRampToValueAtTime(.0005,st+.26);n.connect(f).connect(g);out(g,i%5===0);n.start(st,Math.random()*.2);n.stop(st+.3);
-    const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(115,st);o.frequency.exponentialRampToValueAtTime(42,st+.14);const og=AC.createGain();og.gain.setValueAtTime(0,st);og.gain.linearRampToValueAtTime(.035*v,st+.005);og.gain.exponentialRampToValueAtTime(.0005,st+.18);o.connect(og);out(og);o.start(st);o.stop(st+.2)})},
+    /* low falling sine removed 2026-12-06 */0})},
   swish(){if(!on())return;const t=AC.currentTime;nz(t,.6,'bandpass',600,2600,.8,.03,.2,true)},
   reveal(tier){if(!on())return;const t=AC.currentTime,k=Math.max(0,TIERS.length-1-TIERS.indexOf(tier));
    const ch=[[48,55,64,67,71],[48,55,64,67,71,74],[47,54,62,66,69,73],[45,52,60,64,67,71,74],[44,51,60,63,67,70,74],[43,50,59,62,66,69,74,78]][Math.min(5,k)];
@@ -3363,7 +3363,8 @@ frame();
  SFX.reveal=function(tier){if(!on())return;const t=AC.currentTime,k=Math.max(0,TIERS.length-1-TIERS.indexOf(tier)),big=.75+.05*k;
   const ch=(window.__CH||[[57,64,69,72,76],[57,64,69,72,76],[55,62,67,71,74,79],[53,60,65,69,72,77],[52,59,64,68,71,76,80],[50,57,62,66,69,74,78,81]])[Math.min(5,k)];
   // impact: sub boom + low thud + noise burst + clap
-  osc('sine',150,32,t,1.6+.2*k,.62*big,.003);osc('triangle',90,40,t,.5,.25*big,.002);nz(t,.9,'lowpass',4200,180,.8,.35*big,.002,true);[0,.011,.022].forEach(o=>nz(t+o,.16,'bandpass',1500,1200,1.2,.08*big,.002,true));
+  nz(t,.55,'bandpass',700,5200,.9,.16*big,.03,true);nz(t+.04,.8,'highpass',3000,9000,.7,.06*big,.02,true);   /* 2026-12-06 Sharon: no low pitch-drop boom (sounded like a fart) -> airy rise */
+  [0,.011,.022].forEach(o=>nz(t+o,.16,'bandpass',1500,1200,1.2,.08*big,.002,true));
   // crash: long bright noise decay
   nz(t,2.6+.4*k,'highpass',7000,4500,.6,.075*big,.004,true);
   // wide chord: 7-voice supersaw, filter blooms open, pumping
@@ -4826,6 +4827,24 @@ window.MBMusicF=(AC,dest,t,dur)=>{const K=kit(AC,dest,t,dur),{N,P,voice}=K,G=K.g
 
 // opening music (2026-12-06, Sharon picked option D): drum-free melodic house, light bass, no chirps; replaces the drum build-up
 SFX.buildup=function(dur){if(!(S.sound&&ac()))return{cut(){}};return MBMusicD(AC,MST,AC.currentTime+.02,dur)};
+</script>
+<script id="air-tick-1206">
+/* 2026-12-06 Sharon: the watch carousel sounds like moving air: each passing watch is a soft band-passed noise whoosh (no blips) */
+(()=>{const prev=SFX.tick;let NB=null,lt=0;const nb=()=>NB||(NB=(()=>{const L=AC.sampleRate,b=AC.createBuffer(1,L,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;return b})());
+ SFX.air=function(v){if(!(S.sound&&ac()))return;const t=AC.currentTime,n=AC.createBufferSource();n.buffer=nb();const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(2600,t+.07);f.frequency.exponentialRampToValueAtTime(1100,t+.2);
+  const g=AC.createGain(),pan=AC.createStereoPanner?AC.createStereoPanner():null;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09*(v||1),t+.05);g.gain.exponentialRampToValueAtTime(.0005,t+.24);
+  n.connect(f).connect(g);if(pan){pan.pan.setValueAtTime(.5,t);pan.pan.linearRampToValueAtTime(-.5,t+.22);g.connect(pan).connect(MST)}else g.connect(MST);n.start(t,Math.random()*.7);n.stop(t+.26)};
+ SFX.tick=function(v){if(document.getElementById('reveal')?.classList.contains('on')){if(!(S.sound&&ac()))return;SFX.air(v);const now=performance.now();if(now-lt>70){lt=now;try{window.MBHaptic&&MBHaptic(5)}catch(e){}}return}return prev.apply(SFX,arguments)};
+})();
+</script>
+<script id="epic-riser-1206">
+/* 2026-12-06 Sharon: the riser before the reveal was too harsh. Epic but warm: a swelling A-major chord that opens up, a soft rising wind, a gentle rising tone */
+SFX.brake=function(){if(!(S.sound&&ac()))return;const t=AC.currentTime,d=1.3,NT=m=>440*Math.pow(2,(m-69)/12),out_=AC.createGain();out_.gain.value=1;out_.connect(MST);try{const sd=AC.createGain();sd.gain.value=.35;out_.connect(sd);sd.connect(REV)}catch(e){}
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;lp.frequency.setValueAtTime(500,t);lp.frequency.exponentialRampToValueAtTime(2600,t+d);const pg=AC.createGain();pg.gain.setValueAtTime(.0001,t);pg.gain.exponentialRampToValueAtTime(.11,t+d*.95);pg.gain.linearRampToValueAtTime(0,t+d+.06);lp.connect(pg).connect(out_);
+ [45,52,57,61,64,69].forEach(m=>[-9,0,9].forEach(dt=>{const o=AC.createOscillator(),og=AC.createGain();o.type=m<55?'triangle':'sawtooth';o.frequency.value=NT(m);o.detune.value=dt;og.gain.value=m<55?.22:.07;o.connect(og).connect(lp);o.start(t);o.stop(t+d+.1)}));
+ const L=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,L,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;const n=AC.createBufferSource();n.buffer=b;
+ const nf=AC.createBiquadFilter();nf.type='bandpass';nf.Q.value=.7;nf.frequency.setValueAtTime(400,t);nf.frequency.exponentialRampToValueAtTime(2400,t+d);const ng=AC.createGain();ng.gain.setValueAtTime(.008,t);ng.gain.linearRampToValueAtTime(.06,t+d*.95);ng.gain.linearRampToValueAtTime(0,t+d);n.connect(nf).connect(ng).connect(out_);n.start(t);n.stop(t+d);
+ const r=AC.createOscillator(),rg=AC.createGain();r.type='sine';r.frequency.setValueAtTime(NT(57),t);r.frequency.exponentialRampToValueAtTime(NT(69),t+d);rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(.035,t+d*.95);rg.gain.linearRampToValueAtTime(0,t+d);r.connect(rg).connect(out_);r.start(t);r.stop(t+d+.05)};
 </script>
 
 <style>
