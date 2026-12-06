@@ -2778,10 +2778,15 @@ const rim = new THREE.DirectionalLight(0x19b85f, 2.2); rim.position.set(3.5, 2, 
 const rim2 = new THREE.DirectionalLight(0xdffff0, 1.1); rim2.position.set(-3.8, 2.6, -3); S.add(rim2);   // cool white kicker on the other edge,
 const under = new THREE.PointLight(0x00c060, 2.4, 6, 1.4); under.position.set(3.0, .02, .9); S.add(under);   // and an emerald bounce from the floor, front-right
 const fill = new THREE.DirectionalLight(0xffffff, .35); fill.position.set(2, 1, 4); S.add(fill);
+// RVL-style floating light (2026-12-06): a cool top light that rakes the lid, and a soft front key that sweeps the metal as the box turns
+const FLOATFX = !/[?&]float=0/.test(location.search);
+if(FLOATFX){ const top = new THREE.DirectionalLight(0xe8f0ff, 1.15); top.position.set(-.4, 6, -.8); S.add(top);
+  const sweep = new THREE.PointLight(0xffffff, 3.2, 7, 1.6); sweep.position.set(-1.2, 1.6, 2.6); S.add(sweep); window.__heroSweep = sweep;
+  rim.intensity = 1.5; under.intensity = 1.4; }
 { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 10, 128, 128, 128);
   gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(.45, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false}));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = .003; sh.renderOrder = -1; S.add(sh); }   // soft contact shadow on the stage floor
+  sh.rotation.x = -Math.PI / 2; sh.position.y = .003; sh.renderOrder = -1; S.add(sh); window.__heroShadow = sh; }   // soft contact shadow on the stage floor
 { const st = document.createElement('div'); st.className = 'stagefx'; st.setAttribute('aria-hidden', 'true'); hero.insertBefore(st, cv); }
 const cam = new THREE.PerspectiveCamera(24, 1, .1, 50);
 { const az = -0.36, el = .34, d = 5.9; cam.position.set(Math.sin(az) * Math.cos(el) * d, .56 + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); cam.lookAt(0, .5, 0); }
@@ -3001,9 +3006,18 @@ function frame(){ requestAnimationFrame(frame);
     const e = 1 - Math.pow(1 - inT, 3);
     tiltX += (tx - tiltX) * .08; tiltY += (ty - tiltY) * .08;
     GY.sx += (GY.x - GY.sx) * .12; GY.sy += (GY.y - GY.sy) * .12;
+    if(FLOATFX){   // RVL float: the box hangs in the air at a three-quarter tilt and drifts slowly on all three axes
+      const bob = Math.sin(t * 1.05);
+      active.rotation.y = .14 + (GY.on ? .06 : .2) * Math.sin(t * .38) + tiltX * .6 + GY.sx * .75 + (1 - e) * 1.4;
+      active.rotation.x = .07 + .03 * Math.sin(t * .83 + 1.1) + tiltY * .12 + GY.sy * .22;
+      active.rotation.z = -.055 + .035 * Math.sin(t * .61 + .4);
+      active.position.y = .16 + .075 * bob;
+      const sh = window.__heroShadow; if(sh){ const k = 1 - .12 * (bob + 1) / 2; sh.scale.setScalar(.82 * k); sh.material.opacity = .55 * k; }
+      if(window.__heroSweep) window.__heroSweep.position.x = -1.2 + .9 * Math.sin(t * .38);
+    } else {
     active.rotation.y = (GY.on ? .05 : .16) * Math.sin(t * .45) + tiltX * .6 + GY.sx * .75 + (1 - e) * 1.4;
     active.rotation.x = tiltY * .12 + GY.sy * .22;
-    active.position.y = .05 * Math.sin(t * 1.35);
+    active.position.y = .05 * Math.sin(t * 1.35); }
     active.scale.setScalar(.55 + .45 * e);
     if(pending){ active.scale.setScalar(1 - .4 * swapT); active.rotation.y -= swapT * 1.2 } }
   R.render(S, cam); heroGlow.render(S, cam, .55); }
