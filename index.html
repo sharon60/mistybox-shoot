@@ -2089,10 +2089,10 @@ function openBuy(bi){const b=BOXES[bi];
  openPicker(bi)}
 /* pick your box: a ring of identical boxes on a dark stage; drag to turn, the one under the spotlight is yours */
 function openPicker(bi){const b=BOXES[bi],pk=$('#pick');let chosen=false,api=null;
- pk.className='pick';pk.innerHTML=`<div class="pk-ray"></div><canvas class="pk-dust"></canvas><div class="pool"></div><div class="vig"></div>
+ pk.className='pick';pk.innerHTML=`<div class="pk-soft"></div><div class="pool"></div><div class="vig"></div><div class="pk-grain"></div>
   <div class="ttl"><div class="k">CHOOSE YOUR BOX</div><div class="n">${esc(b.skin)}</div><div class="s">Every box holds the same collection. Pick the one you like.</div></div>
   <div class="hint"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V4.5a1.5 1.5 0 0 1 3 0v6"/><path d="M15 10.5V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.6 14a1.6 1.6 0 0 1 2.6-1.8L9 15"/></svg><span>Drag to move</span></div>
-  <button class="cta pk-go">OPEN THIS BOX</button><button class="pk-x" aria-label="Back">×</button>`;try{pkDust(pk)}catch(e){}
+  <button class="cta pk-go">OPEN THIS BOX</button><button class="pk-x" aria-label="Back">×</button>`;
  pk.classList.add('on');scr.classList.add('pk-on');requestAnimationFrame(()=>requestAnimationFrame(()=>pk.classList.add('vis')));SFX.whoosh(1);
  const choose=()=>{if(chosen)return;chosen=true;pk.classList.add('chosen');SFX.charge();try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
   if(!api){setTimeout(()=>{openBox(bi);setTimeout(closePicker,300)},150);return}
@@ -4712,6 +4712,16 @@ html:not(.desk) #scr .gline.g2{translate:0 -94px}
 html:not(.desk) #scr #buy.cta{translate:0 -106px}
 html:not(.desk) #scr #inside4{translate:0 128px}
 
+/* 2026-12-06 (Sharon) pick screen: natural light. No cone, no dust. A large soft overhead source (like a softbox) that falls off gently,
+   a faint neutral pool on the floor, matte-black stage with fine grain, soft vignette */
+.pick{background:radial-gradient(120% 70% at 50% 30%,#121315 0%,#0a0a0b 55%,#050506 100%)!important}
+.pick .pk-ray,.pick canvas.pk-dust,.pick .beam{display:none!important}
+.pick .pk-soft{position:absolute;left:50%;top:-18%;width:150%;height:95%;transform:translateX(-50%);pointer-events:none;
+ background:radial-gradient(50% 50% at 50% 50%,rgba(255,250,242,.13) 0%,rgba(255,250,242,.07) 30%,rgba(255,250,242,.025) 55%,rgba(255,250,242,0) 75%)}
+.pick .pool{background:radial-gradient(ellipse at center,rgba(255,250,242,.10),rgba(255,250,242,.035) 50%,transparent 72%)!important;top:64%!important;height:70px!important}
+.pick .vig{background:radial-gradient(ellipse 85% 65% at 50% 48%,transparent 45%,rgba(0,0,0,.6))!important}
+.pick .pk-grain{position:absolute;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:160px 160px}
 </style>
 <script id="polish-1206-js">
 (()=>{
