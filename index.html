@@ -2970,6 +2970,7 @@ function load(k){ if(models[k]) return models[k];
         const sideways = (bb.max.z - bb.min.z) > (bb.max.x - bb.min.x);   // side panels run along z
         for(let i = 0; i < p.count; i++){ uv[2*i] = sideways ? (p.getZ(i) - bb.min.z) / (bb.max.z - bb.min.z) : (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x); uv[2*i+1] = 1 - (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y) } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)) } });
     root.traverse(o => { if(o.isMesh){ const n = o.material.name; if(!cache[n]) cache[n] = MATS[n] ? MATS[n]() : (byRule(o.material) || o.material); o.material = cache[n] } });
+    root.scale.setScalar(.8);   // themed (bag) boxes are 1.78 wide vs 1.15 for the cube: shrink so they sit inside the hero like the cubes (Sharon 2026-12-06)
     const box = new THREE.Box3().setFromObject(root); root.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
     const holder = new THREE.Group(); holder.add(root); return holder; }) }
 
