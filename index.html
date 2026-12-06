@@ -4647,6 +4647,94 @@ function pkDust(pk){const cv=pk.querySelector('.pk-dust');if(!cv)return;const g=
 
 <style id="sell2">.mbx-acts{align-items:stretch!important}.mbx-acts>*{height:auto!important}#rSell,#cSell,#saGo{line-height:1.15!important;padding-top:8px!important;padding-bottom:8px!important;height:auto!important}</style>
 
+<!-- 2026-12-06 home polish (Sharon): matte-black paint + hairline silver honeycomb, overhead light, glassy OPEN button, VIP-style top controls, new order: name → values → OPEN → what's inside → gift -->
+<style id="polish-1206">
+/* 1. calmer honeycomb */
+#scr .bg canvas#hexbg{opacity:.5!important;-webkit-mask-image:radial-gradient(110% 65% at 50% 34%,rgba(0,0,0,.35) 0,rgba(0,0,0,.9) 75%)!important;mask-image:radial-gradient(110% 65% at 50% 34%,rgba(0,0,0,.35) 0,rgba(0,0,0,.9) 75%)!important}
+/* 2. button: glassy green, bright edge, soft glow */
+#scr#scr#scr#scr #buy.cta{background:linear-gradient(180deg,#7dffb4 0%,#2bd877 18%,#14b85c 52%,#0a8a42 100%)!important;
+ filter:drop-shadow(0 0 10px rgba(40,230,120,.45)) drop-shadow(0 8px 16px rgba(0,0,0,.55))!important;color:#fff!important;isolation:isolate}
+#scr#scr#scr#scr#scr #buy.cta::before{display:block!important;content:""!important;position:absolute!important;inset:1.6px!important;z-index:-1!important;border-radius:0!important;box-shadow:none!important;
+ clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.22) 0,rgba(255,255,255,.06) 46%,rgba(0,0,0,0) 47%),linear-gradient(180deg,#1fc86a 0%,#0e9c4f 55%,#07703a 100%)!important}
+#scr#scr#scr#scr #buy.cta #buyT,#scr#scr#scr#scr #buy.cta svg{color:#fff!important;text-shadow:0 2px 0 rgba(0,60,25,.55),0 0 10px rgba(0,0,0,.25);filter:drop-shadow(0 2px 0 rgba(0,60,25,.55))}
+/* 3. WHAT'S INSIDE: centred heading, clean 4-up grid */
+#scr .inside4{height:auto!important}#scr .inside4:before,#scr .inside4:after{display:none!important}
+#scr .inside4 .wi-h{display:block;text-align:center;font:700 calc(10.5*var(--U))/1 'MistyBox Display',Archivo,sans-serif;font-stretch:125%;letter-spacing:.32em;color:rgba(255,255,255,.62);margin:calc(4*var(--U)) 0 calc(5*var(--U))}
+#scr .inside4 .wi-g{display:grid;grid-template-columns:repeat(4,1fr);padding:0 calc(22*var(--U))}
+#scr .inside4 .wi-i{display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--U))}
+#scr .inside4 .wi-i .ph{width:calc(42*var(--U));height:calc(42*var(--U));display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,rgba(60,220,130,.16),rgba(60,220,130,0))}
+#scr .inside4 .wi-i img{width:calc(38*var(--U));height:calc(38*var(--U));object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+#scr .inside4 .wi-i span{font:500 calc(10*var(--U))/1.2 Montserrat,sans-serif;color:rgba(255,255,255,.78)}
+#scr .inside4 .wi-i b{font:700 calc(11.5*var(--U))/1.2 Montserrat,sans-serif;color:#fff}
+/* 4. remove the blurry top spotlight + beams; keep only a soft floor glow under the box */
+#hero .stagefx{background:radial-gradient(44% 10% at 50% 86%,rgba(25,184,95,.34),rgba(0,0,0,0) 72%)!important;filter:blur(4px)!important;animation:none!important}
+/* 5. matte-black "luxury car paint" background: no honeycomb, satin falloff + fine grain */
+#scr#scr#scr .bg canvas#hexbg{display:none!important}
+#scr#scr .bg{background:
+ radial-gradient(120% 55% at 50% 22%,#141517 0%,#0c0d0e 50%,#070708 100%)!important}
+#scr .bg .matte{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:160px 160px}
+#scr .bg .sheen{position:absolute;left:-20%;right:-20%;top:0;height:46%;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.012) 55%,rgba(255,255,255,0) 100%)}
+
+/* 6. honeycomb as hairline silver outlines only (no fill), fading around the box and toward the bottom */
+#scr .bg .hexline{position:absolute;inset:0;pointer-events:none;
+ -webkit-mask-image:radial-gradient(75% 46% at 50% 38%,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 45%,#000 100%),linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.25) 78%,rgba(0,0,0,0) 92%);-webkit-mask-composite:source-in;
+ mask-image:radial-gradient(75% 46% at 50% 38%,rgba(0,0,0,0) 0,rgba(0,0,0,.2) 45%,#000 100%),linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.25) 78%,rgba(0,0,0,0) 92%);mask-composite:intersect}
+#scr .bg .hexline i{position:absolute;inset:0;opacity:.3;
+ background:linear-gradient(118deg,#6a6d73 0%,#e6e8ec 22%,#8a8e94 38%,#ffffff 52%,#7a7e84 68%,#d2d5da 84%,#64676d 100%);
+ -webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2738.11%27%20height%3D%2766.00%27%3E%3Cpath%20d%3D%27M18.01%2C-10.40%20L18.01%2C10.40%20L0.00%2C20.80%20L-18.01%2C10.40%20L-18.01%2C-10.40%20L-0.00%2C-20.80Z%20M56.12%2C-10.40%20L56.12%2C10.40%20L38.11%2C20.80%20L20.09%2C10.40%20L20.09%2C-10.40%20L38.11%2C-20.80Z%20M37.07%2C22.60%20L37.07%2C43.40%20L19.05%2C53.80%20L1.04%2C43.40%20L1.04%2C22.60%20L19.05%2C12.20Z%20M18.01%2C55.60%20L18.01%2C76.40%20L0.00%2C86.80%20L-18.01%2C76.40%20L-18.01%2C55.60%20L-0.00%2C45.20Z%20M56.12%2C55.60%20L56.12%2C76.40%20L38.11%2C86.80%20L20.09%2C76.40%20L20.09%2C55.60%20L38.11%2C45.20Z%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%27.4%27/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2738.11%27%20height%3D%2766.00%27%3E%3Cpath%20d%3D%27M18.01%2C-10.40%20L18.01%2C10.40%20L0.00%2C20.80%20L-18.01%2C10.40%20L-18.01%2C-10.40%20L-0.00%2C-20.80Z%20M56.12%2C-10.40%20L56.12%2C10.40%20L38.11%2C20.80%20L20.09%2C10.40%20L20.09%2C-10.40%20L38.11%2C-20.80Z%20M37.07%2C22.60%20L37.07%2C43.40%20L19.05%2C53.80%20L1.04%2C43.40%20L1.04%2C22.60%20L19.05%2C12.20Z%20M18.01%2C55.60%20L18.01%2C76.40%20L0.00%2C86.80%20L-18.01%2C76.40%20L-18.01%2C55.60%20L-0.00%2C45.20Z%20M56.12%2C55.60%20L56.12%2C76.40%20L38.11%2C86.80%20L20.09%2C76.40%20L20.09%2C55.60%20L38.11%2C45.20Z%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%27.4%27/%3E%3C/svg%3E");-webkit-mask-size:38.11px 66.00px;mask-size:38.11px 66.00px;-webkit-mask-position:center top;mask-position:center top}
+/* 7. realistic overhead light: soft neutral cone from above, a gentle hot-spot at the source, a light pool on the floor */
+#hero .stagefx{background:none!important;filter:none!important;-webkit-mask:none!important;mask:none!important;overflow:visible}
+#hero .stagefx::before{content:"";position:absolute;left:-10%;right:-10%;top:-6%;height:100%;pointer-events:none;
+ background:conic-gradient(from 180deg at 50% 0%,rgba(255,250,240,.10) 0deg,rgba(255,250,240,.085) 10deg,rgba(255,250,240,.05) 18deg,rgba(255,250,240,.015) 26deg,rgba(255,250,240,0) 33deg 327deg,rgba(255,250,240,.015) 334deg,rgba(255,250,240,.05) 342deg,rgba(255,250,240,.085) 350deg,rgba(255,250,240,.10) 360deg);
+ -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.75) 45%,rgba(0,0,0,.25) 80%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.75) 45%,rgba(0,0,0,.25) 80%,rgba(0,0,0,0) 100%)}
+#hero .stagefx::after{content:"";position:absolute;left:50%;top:-14px;width:150px;height:46px;transform:translateX(-50%);pointer-events:none;
+ background:radial-gradient(closest-side,rgba(255,252,245,.18),rgba(255,252,245,0));filter:blur(8px)}
+#hero .lightpool{position:absolute;left:50%;transform:translateX(-50%);bottom:4%;width:78%;height:46px;pointer-events:none;z-index:0;
+ background:radial-gradient(closest-side,rgba(255,250,240,.13),rgba(255,250,240,.04) 60%,rgba(255,250,240,0));filter:blur(3px)}
+/* 8. top controls in the VIP language: same silver hex frame, same 44x46 size, same chevrons */
+#scr .mbx-hex{position:relative;display:inline-grid;place-items:center;width:44px;height:46px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+#scr .mbx-hex{background:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2058%2060%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27o%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffffff%27/%3E%3Cstop%20offset%3D%27.3%27%20stop-color%3D%27%239ea3ab%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%233a3d42%27/%3E%3Cstop%20offset%3D%27.8%27%20stop-color%3D%27%23c9ccd2%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%236f747c%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27i%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23e9ebee%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%235d626b%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23f4f5f7%27/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%27c%27%20cx%3D%27.5%27%20cy%3D%27.3%27%20r%3D%27.8%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%232a2b30%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23050506%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M29%201.5%2054%2015.75v28.5L29%2058.5%204%2044.25v-28.5z%27%20fill%3D%27url%28%23o%29%27%20stroke%3D%27%230b0c0e%27%20stroke-width%3D%271%27/%3E%3Cpath%20d%3D%27M29%207%2049.5%2018.75v22.5L29%2053%208.5%2041.25v-22.5z%27%20fill%3D%27%230b0c0e%27/%3E%3Cpath%20d%3D%27M29%209%2047.5%2019.75v20.5L29%2051%2010.5%2040.25v-20.5z%27%20fill%3D%27url%28%23i%29%27/%3E%3Cpath%20d%3D%27M29%2012.5%2044.5%2021.5v17L29%2047.5%2013.5%2038.5v-17z%27%20fill%3D%27url%28%23c%29%27/%3E%3Cpath%20d%3D%27M7%2016.5%2029%203.5%2051%2016.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.8%27%20stroke-width%3D%271%27/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#scr .mbx-hex>svg{position:relative;width:26px;height:26px;display:block}
+#scr .mbx-hex>.gp{position:relative;font:900 13px/1 'MistyBox Display',Archivo,sans-serif;font-stretch:125%;letter-spacing:.02em;
+ background:linear-gradient(180deg,#7dffb4,#19c466 55%,#0a8a42);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.8))}
+#scr #gpShopBtn{width:44px!important;height:46px!important}
+#scr #gpShopBtn>svg:not(.gp-chev){display:none!important}
+#scr #dwCats .mb-drawer-tab .chev,#scr #dwLoyal .mb-drawer-tab .chev{width:12px;height:12px;opacity:.85}
+#scr #gpShopBtn{overflow:visible}
+#scr #gpShopBtn .gp-chev{position:absolute;left:-15px;top:16px;width:14px;height:14px;color:#fff;opacity:.85;display:block!important}
+/* 9. new order: title → values → OPEN → what's inside → gift */
+html:not(.desk) #scr .gline.g1{translate:0 -90px}
+html:not(.desk) #scr .vals{translate:0 -94px}
+html:not(.desk) #scr .gline.g2{translate:0 -94px}
+html:not(.desk) #scr #buy.cta{translate:0 -106px}
+html:not(.desk) #scr #inside4{translate:0 128px}
+
+</style>
+<script id="polish-1206-js">
+(()=>{
+ // WHAT'S INSIDE: centred heading + 4-up grid; rebuilt whenever the app re-renders the strip
+ const el=document.getElementById('inside4');
+ const build=()=>{if(!el.querySelector('.mqt'))return;const its=[...el.querySelectorAll('.mqt .it')].slice(0,4);
+  el.innerHTML='<button type="button" class="wi-h" aria-label="What’s inside: see every watch in this box" style="background:none;border:0;width:100%;cursor:pointer">WHAT’S INSIDE?</button><div class="wi-g">'+its.map(i=>{const img=i.querySelector('img'),sp=i.querySelector('span'),b=i.querySelector('b');return '<div class="wi-i" data-w="'+(i.dataset.w||'')+'" data-b="'+(i.dataset.b||'')+'"><div class="ph"><img src="'+(img?img.getAttribute('src'):'')+'" alt=""></div><span>'+(sp?sp.textContent:'')+'</span><b>'+(b?b.textContent:'')+'</b></div>'}).join('')+'</div>'};
+ // the app's own #inside4 onclick still opens a watch via [data-w]; the heading opens the full list
+ if(el){build();new MutationObserver(build).observe(el,{childList:true});
+  el.addEventListener('click',e=>{if(e.target.closest('.wi-h')&&typeof openInsidePage==='function')openInsidePage(cur)})}
+ // grid-line hooks for the new order
+ const g=[...document.querySelectorAll('#scr .gline')];if(g[0])g[0].classList.add('g1');if(g[1])g[1].classList.add('g2');
+ // matte paint + hairline honeycomb layers
+ const bg=document.querySelector('#scr .bg');if(bg&&!bg.querySelector('.matte')){bg.insertAdjacentHTML('beforeend','<div class="sheen"></div><div class="hexline"><i></i></div><div class="matte"></div>')}
+ // floor light pool under the box
+ const h=document.getElementById('hero');if(h&&!h.querySelector('.lightpool')){const d=document.createElement('div');d.className='lightpool';h.insertBefore(d,h.firstChild)}
+ // top controls in the VIP language
+ const t=document.querySelector('#dwCats .mb-drawer-tab');if(t&&!t.querySelector('.mbx-hex')){const ic=t.querySelector('svg:not(.chev)');if(ic){const w=document.createElement('span');w.className='mbx-hex';ic.parentNode.insertBefore(w,ic);w.appendChild(ic)}}
+ const dress=()=>{const b=document.getElementById('gpShopBtn');if(!b||b.querySelector('.mbx-hex'))return;b.insertAdjacentHTML('afterbegin','<span class="mbx-hex"><span class="gp">GP</span></span>');b.insertAdjacentHTML('beforeend','<svg class="gp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>')};
+ dress();setTimeout(dress,500);setTimeout(dress,2000);
+})();
+</script>
+
 <style>
 #mbBuild{display:none!important}
 #shootFab{position:fixed;left:0;top:0;width:64px;height:64px;z-index:2147483000;-webkit-tap-highlight-color:transparent}
