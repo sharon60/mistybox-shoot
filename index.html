@@ -2186,7 +2186,7 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
  // swap schedule: fast flicker that slows down, ends on the winner
  // NOROUL (2026-12-07, Sharon): the watch roulette is off for the Apple review (guideline 5.3). The box spins, opens, and the won watch
  // rises out of it with a zoom-in. The roulette code below is kept as is; ?roulette=1 brings it back.
- const NOROUL=!/[?&]roulette=1/.test(location.search),CO=5.8,GR=4.6,SW=2.0;   // SW: the box has swung to the front (2026-12-08 Sharon: longer opening)   // CO: lid opens, GR: the seam light turns green
+ const NOROUL=!/[?&]roulette=1/.test(location.search),CO=6.6,GR=5.4,SW=3.2;   // SW: the box has swung to the front (2026-12-08 Sharon: longer opening)   // CO: lid opens, GR: the seam light turns green
  const T_SHAKE=5.6,T_OPEN=4.95,T_BEAM=5.4,T_HOLO=6.5,EMD=1.95,CST=T_HOLO+EMD+.05,V0=11.5,RUN=7.6,PW=1.7,DTOT=V0*RUN/(PW+1),NSTRIP=Math.ceil(1.4+DTOT),T_CUT=(NOROUL?CO+.1:CST+RUN)-1.5;   // EMD (2026-11-20): the watches first rise out of the box, then the carousel spins   // carousel (2026-11-19): starts fast, slows the whole way so the last near-misses crawl past
  const seq=[];const T_LOCK=NOROUL?CO+.1:CST+RUN,T_CLOSE=T_LOCK+(NOROUL?3.2:.5),T_DONE=T_CLOSE+1.2;
  rv.innerHTML=`<div class="rv-amb"></div><div class="rv-floor" style="top:${boxY+70}px"></div>
@@ -2271,7 +2271,7 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
   o.classList.remove('cur');n.classList.add('cur');if(final){holo.classList.add('lock');holo.style.setProperty('--tc',RC[x.tier])}};
  // decode every hologram image up front so swaps never stall
  const PRE=[win,...pool.slice(0,40)].map(x=>{const im=new Image();im.src=x.img;return im.decode?im.decode().catch(()=>{}):Promise.resolve()});
- const MUS={stop(){},cut(){}};let TEN=NOROUL?null:SFX.buildup(T_CUT);let t0=performance.now(),k=0,phase=0,done=false,spin=0,vel=0,last=t0;   // 2026-12-08 Sharon: no opening music in the cinematic mode
+ const MUS={stop(){},cut(){}};let TEN=NOROUL?(SFX.tension?SFX.tension(CO,GR):null):SFX.buildup(T_CUT);let t0=performance.now(),k=0,phase=0,done=false,spin=0,vel=0,last=t0;   // 2026-12-08 Sharon: no opening music in the cinematic mode
  const pc=$('#hPt'),pg=pc.getContext('2d'),pcB=$('#hPtB'),pgB=pcB.getContext('2d'),PT=[];let emit=0,acc=0,burst=0;
  // geometry of the open box on screen (from the 3D render): centre, front-wall top edge, depth of the inside
  let GEO=null;const L=()=>{const q=rv.getBoundingClientRect(),k=q.width/rv.offsetWidth||1;return{x:v=>(v-q.left)/k,y:v=>(v-q.top)/k,s:v=>v/k}};
@@ -2307,25 +2307,27 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
   $('#holo .hc').style.clipPath=`polygon(${HCW/2-hw(hb2+HCH)}px 0,${HCW/2+hw(hb2+HCH)}px 0,${HCW/2+hw(hb2)}px 100%,${HCW/2-hw(hb2)}px 100%)`};
  // cinematic opening: box swings to the front -> white light leaks from the lid seam with sparks -> the seam turns green and
  // fires rays -> flash, the lid opens, the camera zooms into the box: green light column, star-burst + sparks, the watch sits inside
- let CG0=null,CBURST=false,CGRN=false,CBR=false;const SPK=[];
+ let CG0=null,CBURST=false,CGRN=false,CREV=-1;const SPK=[];
  const cGeo=()=>{if(CG0)return CG0;const r=window.MB3D&&window.MB3D.lastReveal,c=L();let m=null;try{m=box._inside&&box._inside()}catch(e){}
   return r&&r.w>20&&m?{cx:c.x(m.cx),seam:c.y(m.rim),w:c.s(r.w)}:{cx:cx,seam:boxY-BH*.12,w:BW}};
  const spark=(x,y,vx,vy,col,life,sz)=>SPK.push({x,y,vx,vy,col,l:life,L:life,sz});
  const cineAt=(t,dt)=>{if(!STG)return;if(t>=SW+.05&&!CG0)CG0=cGeo();const G=cGeo(),sm=$('#cnSeam'),col=$('#cnCol'),wn=$('#cnWin'),im=$('#cnImg');
-  if(!CBR&&t>=T_CUT){CBR=true;SFX.brake()}
   // seam light
   let a=0,hg=3;if(t>=SW&&t<CO){a=Math.min(1,(t-SW)/1.6)*(.8+.2*Math.random());hg=2+1.5*Math.min(1,(t-SW)/2.6);if(t>=GR){hg=3.5+11*Math.min(1,(t-GR)/.9)}}else if(t>=CO){a=Math.max(0,1-(t-CO)/.3);hg=14}
   if(t>=GR&&!CGRN){CGRN=true;sm.classList.add('g');SFX.charge&&SFX.charge()}
-  sm.style.cssText=`left:${G.cx}px;top:${G.seam}px;width:${G.w*.84}px;height:${hg}px;opacity:${a}`;
+  sm.style.display='none';box._seamFx={a:a,g:t>=GR?Math.min(1,(t-GR)/.4):0};
+  box._crack=t<SW?0:(t<GR?1.2*Math.min(1,(t-SW)/2.2):1.2+4.8*Math.min(1,(t-GR)/1.1))+(t>=SW&&t<CO?.35*Math.sin(t*23)*Math.min(1,(t-SW)):0);
+  let S0={x:G.cx-G.w*.42,y:G.seam},S1={x:G.cx+G.w*.42,y:G.seam};try{const q=box._seamScreen&&box._seamScreen(),c=L();if(q){S0={x:c.x(q[0].x),y:c.y(q[0].y)};S1={x:c.x(q[1].x),y:c.y(q[1].y)}}}catch(e){}
+  const SP_=u=>({x:S0.x+(S1.x-S0.x)*u,y:S0.y+(S1.y-S0.y)*u});
   // sparks dribbling from the seam, then the burst
-  if(t>=SW+.3&&t<CO){const n=(t>=GR?90:10+22*Math.min(1,(t-SW)/2.6))*dt;for(let q=0;q<n+(Math.random()<n%1?1:0)-n%1;q++){const x=G.cx+(Math.random()-.5)*G.w*.84;spark(x,G.seam,(x-G.cx)*.6+(Math.random()-.5)*40,-20+Math.random()*90,t>=GR?(Math.random()<.7?'#1eff87':'#c9ffe3'):'#ffffff',.5+Math.random()*.6,1+Math.random()*1.4)}}
-  if(t>=CO&&!CBURST){CBURST=true;box.classList.remove('tremble','charge');box.classList.add('lidopen');SFX.open();rv.classList.add('holo-on');
+  if(t>=SW+.3&&t<CO){const n=(t>=GR?90:10+22*Math.min(1,(t-SW)/2.6))*dt;for(let q=0;q<n+(Math.random()<n%1?1:0)-n%1;q++){const P=SP_(Math.random()),x=P.x;spark(x,P.y,(x-G.cx)*.6+(Math.random()-.5)*40,-20+Math.random()*90,t>=GR?(Math.random()<.7?'#1eff87':'#c9ffe3'):'#ffffff',.5+Math.random()*.6,1+Math.random()*1.4)}}
+  if(t>=CO&&!CBURST){CBURST=true;TEN&&TEN.cut();TEN=null;box.classList.remove('tremble','charge');box.classList.add('lidopen');SFX.open();rv.classList.add('holo-on');
    const f=$('#flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
    const oy=G.seam-G.w*.12;for(let q=0;q<150;q++){const an=Math.random()*Math.PI*2,sp=180+Math.random()*620;spark(G.cx,oy,Math.cos(an)*sp,Math.sin(an)*sp*.8-120,Math.random()<.75?'#1eff87':'#e8fff2',.8+Math.random()*.9,1.2+Math.random()*2)}}
   // draw rays + sparks
   const g=FXG,K=1.5;g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
-  if(t>=GR&&t<CO+.35){const al=t<CO?Math.min(1,(t-GR)/.4):Math.max(0,1-(t-CO)/.35);for(let q=0;q<9;q++){const u=(q+.5)/9-.5,x0=G.cx+u*G.w*.8,an=Math.PI/2+u*1.5,ln=H*.55*(.6+.4*Math.sin(q*7.1+t*9));
-    const gr=g.createLinearGradient(x0,G.seam,x0+Math.cos(an)*ln,G.seam+Math.sin(an)*ln);gr.addColorStop(0,`rgba(30,255,135,${.55*al})`);gr.addColorStop(1,'rgba(30,255,135,0)');g.strokeStyle=gr;g.lineWidth=3+5*Math.abs(Math.sin(q*3.3));g.beginPath();g.moveTo(x0,G.seam);g.lineTo(x0+Math.cos(an)*ln,G.seam+Math.sin(an)*ln);g.stroke()}}
+  if(t>=GR&&t<CO+.35){const al=t<CO?Math.min(1,(t-GR)/.4):Math.max(0,1-(t-CO)/.35);for(let q=0;q<9;q++){const u=(q+.5)/9-.5,P=SP_(u+.5),x0=P.x,y0=P.y,an=Math.PI/2+u*1.5,ln=H*.55*(.6+.4*Math.sin(q*7.1+t*9));
+    const gr=g.createLinearGradient(x0,y0,x0+Math.cos(an)*ln,y0+Math.sin(an)*ln);gr.addColorStop(0,`rgba(30,255,135,${.55*al})`);gr.addColorStop(1,'rgba(30,255,135,0)');g.strokeStyle=gr;g.lineWidth=3+5*Math.abs(Math.sin(q*3.3));g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+Math.cos(an)*ln,y0+Math.sin(an)*ln);g.stroke()}}
   if(t>=CO&&t<CO+1.3){const u=(t-CO)/1.3,oy=G.seam-G.w*.12,al=1-u;for(let q=0;q<40;q++){const an=q/40*Math.PI*2+Math.sin(q*12.9)*.08,r0=G.w*.18,ln=G.w*(.35+.9*(1-Math.pow(1-u,3)))*(.55+.45*Math.abs(Math.sin(q*5.7)));
     const x1=G.cx+Math.cos(an)*r0,y1=oy+Math.sin(an)*r0*.8,x2=G.cx+Math.cos(an)*(r0+ln),y2=oy+Math.sin(an)*(r0+ln)*.8,gr=g.createLinearGradient(x1,y1,x2,y2);
     gr.addColorStop(0,`rgba(140,255,195,${.9*al})`);gr.addColorStop(1,'rgba(30,255,135,0)');g.strokeStyle=gr;g.lineWidth=1.5+2.5*Math.abs(Math.sin(q*2.3));g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}}
@@ -2345,7 +2347,8 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
   // 1) closed box spins, then settles facing front
   // closed-form spin: ease in, one constant speed, then a smooth deceleration through the last turn that lands exactly
   // on the opening angle (10 deg off frontal) at T_BEAM, so the beam fires the moment it straightens
-  if(NOROUL){const u=Math.min(1,t/SW),e=1-Math.pow(1-u,3);spin=-2.4*(1-e);box._rotY=spin;box._front=true;box._rz=0;box._rx=0}else
+  if(NOROUL){const u=Math.min(1,t/SW),e=1-Math.pow(1-u,3);spin=-6*Math.PI*(1-e);box._rotY=spin;box._front=true;box._rz=u<1?Math.sin(t*3.2)*.045*(1-u):0;box._rx=0;   // 3 turns that slow down to face front
+   const rv_=Math.floor(-spin/(Math.PI*2)+.5);if(rv_!==CREV){if(CREV>=0&&u<.97)SFX.air&&SFX.air(.8);CREV=rv_}}else
   {const TB=T_BEAM-1.1,TD=1.1,FR=-10*Math.PI/180,V=(5*Math.PI*2+FR)/(TB-.25+TD/2);
    if(t<.5)spin=V*t*t;else if(t<TB)spin=V*(t-.25);else if(t<T_BEAM){const u=(t-TB)/TD;spin=V*(TB-.25)+V*TD*(u-u*u/2)}else spin=5*Math.PI*2+FR;
    box._rotY=spin;box._front=t>=T_SHAKE;
@@ -3137,6 +3140,23 @@ window.MB3D.reveal = function(boxEl, b){
     const box3 = new THREE.Box3().setFromObject(holder), sz = box3.getSize(new THREE.Vector3()), ctr = box3.getCenter(new THREE.Vector3());
 
     const spill = new THREE.PointLight(accent, 0, 3, 1.6); spill.position.set(ctr.x, box3.max.y + .5, ctr.z + .15); S2.add(spill);
+    // seam light in 3D (2026-12-08 Sharon): the light leaks from the real lid seam. A thin glowing band runs around the box at the hinge
+    // height, a glowing plane and a light sit inside the base, and the lid cracks open a few degrees so the gap is real. It turns with the box.
+    const SEAM = (() => { const g = new THREE.Group();
+      // case model (v2): base frame tops out at y .672, the lid starts at .684, walls at +-.484 -> the light lives in that gap, in model space
+      let W, D, cx = 0, cz = 0, y, th, pad = .0015, par = hingeN && hingeN.parent;
+      if(par){ par.add(g); W = D = .968; y = .678; th = .012 }
+      else { holder.add(g); holder.updateMatrixWorld(true); const ws = holder.getWorldScale(new THREE.Vector3()).x || 1, mn = holder.worldToLocal(box3.min.clone()), mx = holder.worldToLocal(box3.max.clone());
+        W = Math.abs(mx.x - mn.x) * .94; D = Math.abs(mx.z - mn.z) * .94; cx = (mx.x + mn.x) / 2; cz = (mx.z + mn.z) / 2; y = mn.y + (mx.y - mn.y) * .69; th = sz.y * .012 / ws }
+      const fz = cz + D / 2 + pad;
+      const mat = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false});
+      const bars = []; [[W + 2 * pad, th, th, cx, y, fz], [W + 2 * pad, th, th, cx, y, cz - D / 2 - pad], [th, th, D + 2 * pad, cx - W / 2 - pad, y, cz], [th, th, D + 2 * pad, cx + W / 2 + pad, y, cz]]
+        .forEach(([a, b, c, x, yy, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), mat); m.position.set(x, yy, z); m.userData.glowKeep = true; g.add(m); bars.push(m) });
+      const im = mat.clone(), inner = new THREE.Mesh(new THREE.PlaneGeometry(W * .94, D * .94), im); inner.rotation.x = -Math.PI / 2; inner.position.set(cx, y - th * .6, cz); inner.userData.glowKeep = true; g.add(inner);
+      const pl = new THREE.PointLight(0xffffff, 0, 3, 1.4); pl.position.set(cx, y, fz + D * .25); g.add(pl);
+      return {g, bars, mat, im, pl, ends: [new THREE.Vector3(cx - W / 2, y, fz), new THREE.Vector3(cx + W / 2, y, fz)]} })();
+    const WHT = new THREE.Color(1, 1, 1), GRN = new THREE.Color(.12, 1, .53), SC = new THREE.Color();
+    boxEl._seamScreen = () => { const r = cv2.getBoundingClientRect(); return SEAM.ends.map(v => { const p = SEAM.g.localToWorld(v.clone()).project(C2); return {x: r.left + (p.x * .5 + .5) * r.width, y: r.top + (-p.y * .5 + .5) * r.height} }) };
     const C2 = frontCam();   // straight-on view of the box (slightly from above so the opening reads)
     const gl2 = P.gl; cv2.after(gl2.canvas);
     const fit = () => { const w = cv2.clientWidth, h = cv2.clientHeight; if(w && h){ R2.setSize(w, h, false); gl2.size(w, h);
@@ -3152,7 +3172,10 @@ window.MB3D.reveal = function(boxEl, b){
       // lid on its back hinge: quick crack, then a heavy swing with a small overshoot
       const e = openAt ? Math.min(1, to / .95) : 0, ang = openAt ? 108 * (1 - Math.pow(1 - e, 3)) - 6 * Math.sin(Math.min(1, to / 1.4) * Math.PI) * (e >= 1 ? 1 : 0) : 0;
       const strain = !openAt && boxEl._strain ? boxEl._strain * (3 + 7 * Math.pow(Math.abs(Math.sin(t * 7.3)), 6)) : 0;
-      if(hingeN) hingeN.rotation.x = -THREE.MathUtils.degToRad(Math.max(0, ang + strain));
+      if(hingeN) hingeN.rotation.x = -THREE.MathUtils.degToRad(Math.max(0, ang + strain + (openAt ? 0 : (boxEl._crack || 0))));
+      { const f = boxEl._seamFx || {a: 0, g: 0}; SC.copy(WHT).lerp(GRN, f.g); const k = 1.1 + 1.6 * f.g;
+        SEAM.mat.color.copy(SC).multiplyScalar(k); SEAM.mat.opacity = f.a; SEAM.im.color.copy(SC).multiplyScalar(k * 1.2); SEAM.im.opacity = Math.min(1, f.a * 1.1);
+        SEAM.bars.forEach(m => m.scale.y = 1 + 1.6 * f.g * f.a); SEAM.pl.color.copy(SC); SEAM.pl.intensity = f.a * (2 + 5 * f.g) }
       // LED charge while waiting, burst on open, settle after
       const charge = openAt ? (to < .25 ? 1.3 : 1 + .3 * Math.exp(-(to - .25) * 2)) : .55 + .7 * Math.min(1, t / 4) + (Math.random() < .08 ? .5 : 0);
       leds.forEach((m, i) => m.emissiveIntensity = base[i] * charge);
@@ -4916,6 +4939,27 @@ SFX.brake=function(){if(!(S.sound&&ac()))return;const t=AC.currentTime,d=1.3,NT=
  const L=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,L,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;const n=AC.createBufferSource();n.buffer=b;
  const nf=AC.createBiquadFilter();nf.type='bandpass';nf.Q.value=.7;nf.frequency.setValueAtTime(400,t);nf.frequency.exponentialRampToValueAtTime(2400,t+d);const ng=AC.createGain();ng.gain.setValueAtTime(.008,t);ng.gain.linearRampToValueAtTime(.06,t+d*.95);ng.gain.linearRampToValueAtTime(0,t+d);n.connect(nf).connect(ng).connect(out_);n.start(t);n.stop(t+d);
  const r=AC.createOscillator(),rg=AC.createGain();r.type='sine';r.frequency.setValueAtTime(NT(57),t);r.frequency.exponentialRampToValueAtTime(NT(69),t+d);rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(.035,t+d*.95);rg.gain.linearRampToValueAtTime(0,t+d);r.connect(rg).connect(out_);r.start(t);r.stop(t+d+.05)};
+</script>
+<script id="tension-1208">
+/* 2026-12-08 Sharon: a dramatic sound build while the box spins and the seam lights up, until the lid opens. No drums, nothing harsh:
+   a sub drone whose pulse speeds up, a dark minor pad that slowly bends up and opens, a soft wind that grows, and a rising tone at the end. */
+SFX.tension=function(dur,grAt){if(!(S.sound&&ac()))return{cut(){}};const t=AC.currentTime+.02,e=t+dur,NT=m=>440*Math.pow(2,(m-69)/12),out_=AC.createGain();out_.gain.value=1;out_.connect(MST);
+ try{const sd=AC.createGain();sd.gain.value=.3;out_.connect(sd);sd.connect(REV)}catch(err){}const nodes=[];const st=o=>{o.start(t);o.stop(e+.3);nodes.push(o);return o};
+ // sub drone with a tremolo that speeds up (2 -> 9 Hz)
+ const dg=AC.createGain();dg.gain.setValueAtTime(.0001,t);dg.gain.exponentialRampToValueAtTime(.16,t+dur*.6);dg.gain.linearRampToValueAtTime(.2,e);dg.connect(out_);
+ const tr=AC.createGain();tr.gain.value=.55;const lfo=st(AC.createOscillator()),lg=AC.createGain();lfo.frequency.setValueAtTime(2,t);lfo.frequency.exponentialRampToValueAtTime(9,e);lg.gain.value=.45;lfo.connect(lg).connect(tr.gain);tr.connect(dg);
+ [[33,'sine',1],[45,'triangle',.45]].forEach(([m,ty,v])=>{const o=st(AC.createOscillator()),g=AC.createGain();o.type=ty;o.frequency.value=NT(m);g.gain.value=v;o.connect(g).connect(tr)});
+ // dark pad (A minor) that bends up 4 semitones and opens its filter
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=1.1;lp.frequency.setValueAtTime(220,t);lp.frequency.exponentialRampToValueAtTime(900,t+grAt*.9);lp.frequency.exponentialRampToValueAtTime(3400,e);
+ const pg=AC.createGain();pg.gain.setValueAtTime(.0001,t);pg.gain.exponentialRampToValueAtTime(.05,t+dur*.5);pg.gain.exponentialRampToValueAtTime(.1,e);lp.connect(pg).connect(out_);
+ [45,52,57,60,64].forEach(m=>[-8,0,8].forEach(dt=>{const o=st(AC.createOscillator()),g=AC.createGain();o.type='sawtooth';o.frequency.value=NT(m);o.detune.setValueAtTime(dt,t);o.detune.linearRampToValueAtTime(dt+400,e);g.gain.value=m<50?.18:.06;o.connect(g).connect(lp)}));
+ // soft wind that grows
+ const L=Math.floor(AC.sampleRate*(dur+.4)),b=AC.createBuffer(1,L,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<L;i++)x[i]=Math.random()*2-1;const n=AC.createBufferSource();n.buffer=b;st(n);
+ const nf=AC.createBiquadFilter();nf.type='bandpass';nf.Q.value=.8;nf.frequency.setValueAtTime(300,t);nf.frequency.exponentialRampToValueAtTime(3200,e);const nl=AC.createBiquadFilter();nl.type='lowpass';nl.frequency.value=5000;
+ const ng=AC.createGain();ng.gain.setValueAtTime(.002,t);ng.gain.linearRampToValueAtTime(.012,t+dur*.6);ng.gain.linearRampToValueAtTime(.06,e);n.connect(nf).connect(nl).connect(ng).connect(out_);
+ // rising tone over the last part (from when the seam turns green)
+ const ra=t+Math.max(.5,grAt-.6),r=AC.createOscillator(),rg=AC.createGain();r.type='sine';r.frequency.setValueAtTime(NT(57),ra);r.frequency.exponentialRampToValueAtTime(NT(81),e);rg.gain.setValueAtTime(.0001,t);rg.gain.setValueAtTime(.0001,ra);rg.gain.exponentialRampToValueAtTime(.04,e);r.connect(rg).connect(out_);r.start(t);r.stop(e+.3);nodes.push(r);
+ let cutd=false;return{cut(){if(cutd)return;cutd=true;const c=AC.currentTime;try{out_.gain.cancelScheduledValues(c);out_.gain.setValueAtTime(out_.gain.value,c);out_.gain.linearRampToValueAtTime(0,c+.09);nodes.forEach(o=>{try{o.stop(c+.12)}catch(err){}})}catch(err){}}}};
 </script>
 <script id="stack-1206">
 /* 2026-12-06: home order (name, values, OPEN, What's Inside, gift) is stacked by measuring, not fixed offsets, so it holds on every phone size.
