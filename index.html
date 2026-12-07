@@ -1108,6 +1108,14 @@ html,body{overscroll-behavior:none}
 .reveal .holo.lock .hlay.cur .hi img{filter:none;opacity:1;transition:filter .4s}
 .reveal .holo.lock .ht span{color:var(--tc);opacity:1}
 .reveal .rise{position:absolute;z-index:5;width:96px;height:96px;object-fit:contain;transform:translate(-50%,-30%) scale(.3);opacity:0;pointer-events:none;filter:drop-shadow(0 0 18px var(--rc));transition:transform 1.3s cubic-bezier(.2,.9,.25,1),opacity .35s}
+/* cinematic opening (2026-12-08) */
+.reveal .cine-stage{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.reveal .cn-fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:8}
+.reveal .cn-seam{position:absolute;z-index:7;transform:translate(-50%,-50%);border-radius:99px;background:#fff;box-shadow:0 0 10px 3px rgba(255,255,255,.9),0 0 34px 10px rgba(255,255,255,.35);pointer-events:none;opacity:0}
+.reveal .cn-seam.g{background:#eafff3;box-shadow:0 0 14px 5px #1eff87,0 0 60px 22px rgba(30,255,135,.6),0 0 140px 40px rgba(30,255,135,.25)}
+.reveal .cn-col{position:absolute;z-index:2;transform:translateX(-50%);pointer-events:none;opacity:0;background:linear-gradient(to top,rgba(60,255,170,.85),rgba(30,255,135,.25) 45%,rgba(30,255,135,0));filter:blur(6px);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.reveal .cn-win{position:absolute;z-index:6;transform:translateX(-50%);overflow:hidden;pointer-events:none;opacity:0;background:radial-gradient(ellipse 46% 30% at 50% 100%,rgba(0,0,0,.75),transparent 70%)}
+.reveal .cn-win img{position:absolute;left:50%;height:auto;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(30,255,135,.35))}
 .reveal .rise.up{opacity:1;transform:translate(-50%,-115%) scale(1.25)}
 /* opening + result use the app's moving flame background */
 #scr .reveal{background:transparent!important}
@@ -2178,9 +2186,9 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
  // swap schedule: fast flicker that slows down, ends on the winner
  // NOROUL (2026-12-07, Sharon): the watch roulette is off for the Apple review (guideline 5.3). The box spins, opens, and the won watch
  // rises out of it with a zoom-in. The roulette code below is kept as is; ?roulette=1 brings it back.
- const NOROUL=!/[?&]roulette=1/.test(location.search),RISE=2.3;
- const T_SHAKE=5.6,T_OPEN=4.95,T_BEAM=5.4,T_HOLO=6.5,EMD=1.95,CST=T_HOLO+EMD+.05,V0=11.5,RUN=7.6,PW=1.7,DTOT=V0*RUN/(PW+1),NSTRIP=Math.ceil(1.4+DTOT),T_CUT=(NOROUL?T_HOLO+RISE:CST+RUN)-1.5;   // EMD (2026-11-20): the watches first rise out of the box, then the carousel spins   // carousel (2026-11-19): starts fast, slows the whole way so the last near-misses crawl past
- const seq=[];const T_LOCK=NOROUL?T_HOLO+RISE:CST+RUN,T_CLOSE=T_LOCK+(NOROUL?1.1:.5),T_DONE=T_CLOSE+1.2;
+ const NOROUL=!/[?&]roulette=1/.test(location.search),CO=3.7,GR=3.0;   // CO: lid opens, GR: the seam light turns green
+ const T_SHAKE=5.6,T_OPEN=4.95,T_BEAM=5.4,T_HOLO=6.5,EMD=1.95,CST=T_HOLO+EMD+.05,V0=11.5,RUN=7.6,PW=1.7,DTOT=V0*RUN/(PW+1),NSTRIP=Math.ceil(1.4+DTOT),T_CUT=(NOROUL?CO+.1:CST+RUN)-1.5;   // EMD (2026-11-20): the watches first rise out of the box, then the carousel spins   // carousel (2026-11-19): starts fast, slows the whole way so the last near-misses crawl past
+ const seq=[];const T_LOCK=NOROUL?CO+.1:CST+RUN,T_CLOSE=T_LOCK+(NOROUL?2.4:.5),T_DONE=T_CLOSE+1.2;
  rv.innerHTML=`<div class="rv-amb"></div><div class="rv-floor" style="top:${boxY+70}px"></div>
   <div class="holo-beam back" id="hBeamB" style="left:${hX}px;top:${hY+4}px"><i></i><b class="core"></b></div><div class="holo-beam" id="hBeam" style="left:${hX}px;top:${hY+4}px"><i></i><b class="core"></b><s class="cap"></s></div><div class="holo-pad" id="hPad" style="left:${hX}px;top:${hY+2}px"></div>
   <div class="holo-glow" id="hGlow" style="left:${hX}px;top:${hY}px"></div><canvas class="holo-pt back" id="hPtB" width="${W}" height="${H}"></canvas><canvas class="holo-pt" id="hPt" width="${W}" height="${H}"></canvas><canvas class="holo-pt" id="hEm" width="1" height="1"></canvas>
@@ -2190,6 +2198,10 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
   <div class="rv-lbl" id="rvLbl">OPENING ${esc(b.skin.toUpperCase())}</div><div class="flash" id="flash"></div><div class="rv-skip" id="rvSkip">TAP TO SKIP</div>`;
  rv.classList.add('on');scr.classList.add('rv-on');
  const box=$('#rvBox'),holo=$('#holo'),beam=$('#hBeam'),rise=$('#rise');
+ // cinematic opening (2026-12-08, Sharon's reference video): everything but the label/flash/skip goes into a stage that the camera zooms
+ let STG=null,FXC=null,FXG=null;if(NOROUL){STG=document.createElement('div');STG.className='cine-stage';[...rv.children].forEach(c=>{if(!c.matches('.flash,.rv-skip,.rv-lbl'))STG.appendChild(c)});rv.prepend(STG);
+  STG.insertAdjacentHTML('beforeend',`<div class="cn-col" id="cnCol"></div><canvas class="cn-fx" id="cnFx"></canvas><div class="cn-seam" id="cnSeam"></div><div class="cn-win" id="cnWin"><img id="cnImg" src="${win.img}" alt=""></div>`);
+  FXC=$('#cnFx');FXC.width=Math.round(W*1.5);FXC.height=Math.round(H*1.5);FXG=FXC.getContext('2d')}
  try{window.MB3D&&window.MB3D.reveal(box,b)}catch(e){console.warn('3D reveal off',e)}
  SFX.whoosh(.9);
  let HB=0;const CBW=460,CBH=540,CWB=CBW*.16,HCW=330,HCH=262,hb=BH*.58+4,hw=h=>CWB/2+(CBW/2-CWB/2)*h/CBH;
@@ -2293,31 +2305,61 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
  const centre=()=>{try{const m=box._inside&&box._inside(),r=window.MB3D.lastReveal,c=L();if(m&&m.floor>m.rim)GEO={cx:c.x(m.cx),edge:c.y(m.rim),depth:c.s(m.floor-m.rim),iw:c.s((r&&r.w>20?r.w:BW)*.6),back:c.y(m.back)}}catch(e){}const G=geo(),base=G.edge+G.depth;for(const id of ['#hBeam','#hBeamB','#hPad','#hGlow','#holo'])$(id).style.left=G.cx+'px';$('#hBeam').style.top=base+'px';$('#hBeamB').style.top=base+'px';
   $('#hBeam').style.clipPath=`inset(0 0 ${base-G.edge}px 0)`;$('#hPad').style.top=base+'px';$('#hGlow').style.top=G.edge+'px';const hbot=G.edge-BH*.58-46;$('#holo').style.top=hbot+'px';HB=base-G.edge;const hb2=base-hbot;
   $('#holo .hc').style.clipPath=`polygon(${HCW/2-hw(hb2+HCH)}px 0,${HCW/2+hw(hb2+HCH)}px 0,${HCW/2+hw(hb2)}px 100%,${HCW/2-hw(hb2)}px 100%)`};
- // no-roulette reveal: the won watch rises out of the open box and zooms in toward the viewer, then a small pop at the lock
- let RZ=null;const riseGo=()=>{const G=geo();RZ={x:G.cx,y0:G.edge+G.depth*.35,y1:G.edge-BH*.62};rise.style.transition='none';rise.style.left=RZ.x+'px';rise.style.top='0px';rise.style.opacity='0';rise.style.zIndex='7';SFX.swish&&SFX.swish()};
- const riseAt=t=>{if(!RZ)return;const u=Math.min(1,Math.max(0,(t-T_HOLO)/RISE)),e=1-Math.pow(1-u,3),z=u<.55?0:Math.pow((u-.55)/.45,2),
-   pop=t>T_LOCK?Math.max(0,1-(t-T_LOCK)/.35):0,y=RZ.y0+(RZ.y1-RZ.y0)*e,sc=.18+1.32*e+.75*z+.18*Math.sin(Math.PI*pop),rot=(1-e)*-14;
-   rise.style.opacity=String(Math.min(1,u*4));rise.style.transform=`translate(-50%,-50%) translateY(${y}px) rotate(${rot}deg) scale(${sc})`;
-   box.style.opacity=String(1-.35*z);for(const c of [pc,pcB])c.style.opacity=String(1-.5*z)};
+ // cinematic opening: box swings to the front -> white light leaks from the lid seam with sparks -> the seam turns green and
+ // fires rays -> flash, the lid opens, the camera zooms into the box: green light column, star-burst + sparks, the watch sits inside
+ let CG0=null,CBURST=false,CGRN=false;const SPK=[];
+ const cGeo=()=>{if(CG0)return CG0;const r=window.MB3D&&window.MB3D.lastReveal,c=L();let m=null;try{m=box._inside&&box._inside()}catch(e){}
+  return r&&r.w>20&&m?{cx:c.x(m.cx),seam:c.y(m.rim),w:c.s(r.w)}:{cx:cx,seam:boxY-BH*.12,w:BW}};
+ const spark=(x,y,vx,vy,col,life,sz)=>SPK.push({x,y,vx,vy,col,l:life,L:life,sz});
+ const cineAt=(t,dt)=>{if(!STG)return;if(t>=1.45&&!CG0)CG0=cGeo();const G=cGeo(),sm=$('#cnSeam'),col=$('#cnCol'),wn=$('#cnWin'),im=$('#cnImg');
+  if(TEN&&t>=T_CUT){TEN.cut();TEN=null;SFX.brake()}
+  // seam light
+  let a=0,hg=3;if(t>=1.4&&t<CO){a=Math.min(1,(t-1.4)/1)*(.8+.2*Math.random());if(t>=GR){hg=3+11*Math.min(1,(t-GR)/.55)}}else if(t>=CO){a=Math.max(0,1-(t-CO)/.3);hg=14}
+  if(t>=GR&&!CGRN){CGRN=true;sm.classList.add('g');SFX.charge&&SFX.charge()}
+  sm.style.cssText=`left:${G.cx}px;top:${G.seam}px;width:${G.w*.84}px;height:${hg}px;opacity:${a}`;
+  // sparks dribbling from the seam, then the burst
+  if(t>=1.6&&t<CO){const n=(t>=GR?90:28)*dt;for(let q=0;q<n+(Math.random()<n%1?1:0)-n%1;q++){const x=G.cx+(Math.random()-.5)*G.w*.84;spark(x,G.seam,(x-G.cx)*.6+(Math.random()-.5)*40,-20+Math.random()*90,t>=GR?(Math.random()<.7?'#1eff87':'#c9ffe3'):'#ffffff',.5+Math.random()*.6,1+Math.random()*1.4)}}
+  if(t>=CO&&!CBURST){CBURST=true;box.classList.remove('tremble','charge');box.classList.add('lidopen');SFX.open();rv.classList.add('holo-on');
+   const f=$('#flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+   const oy=G.seam-G.w*.12;for(let q=0;q<150;q++){const an=Math.random()*Math.PI*2,sp=180+Math.random()*620;spark(G.cx,oy,Math.cos(an)*sp,Math.sin(an)*sp*.8-120,Math.random()<.75?'#1eff87':'#e8fff2',.8+Math.random()*.9,1.2+Math.random()*2)}}
+  // draw rays + sparks
+  const g=FXG,K=1.5;g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+  if(t>=GR&&t<CO+.35){const al=t<CO?Math.min(1,(t-GR)/.4):Math.max(0,1-(t-CO)/.35);for(let q=0;q<9;q++){const u=(q+.5)/9-.5,x0=G.cx+u*G.w*.8,an=Math.PI/2+u*1.5,ln=H*.55*(.6+.4*Math.sin(q*7.1+t*9));
+    const gr=g.createLinearGradient(x0,G.seam,x0+Math.cos(an)*ln,G.seam+Math.sin(an)*ln);gr.addColorStop(0,`rgba(30,255,135,${.55*al})`);gr.addColorStop(1,'rgba(30,255,135,0)');g.strokeStyle=gr;g.lineWidth=3+5*Math.abs(Math.sin(q*3.3));g.beginPath();g.moveTo(x0,G.seam);g.lineTo(x0+Math.cos(an)*ln,G.seam+Math.sin(an)*ln);g.stroke()}}
+  if(t>=CO&&t<CO+1.3){const u=(t-CO)/1.3,oy=G.seam-G.w*.12,al=1-u;for(let q=0;q<40;q++){const an=q/40*Math.PI*2+Math.sin(q*12.9)*.08,r0=G.w*.18,ln=G.w*(.35+.9*(1-Math.pow(1-u,3)))*(.55+.45*Math.abs(Math.sin(q*5.7)));
+    const x1=G.cx+Math.cos(an)*r0,y1=oy+Math.sin(an)*r0*.8,x2=G.cx+Math.cos(an)*(r0+ln),y2=oy+Math.sin(an)*(r0+ln)*.8,gr=g.createLinearGradient(x1,y1,x2,y2);
+    gr.addColorStop(0,`rgba(140,255,195,${.9*al})`);gr.addColorStop(1,'rgba(30,255,135,0)');g.strokeStyle=gr;g.lineWidth=1.5+2.5*Math.abs(Math.sin(q*2.3));g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}}
+  for(let q=SPK.length-1;q>=0;q--){const p=SPK[q];p.l-=dt;if(p.l<=0){SPK.splice(q,1);continue}p.vx*=Math.pow(.25,dt);p.vy=p.vy*Math.pow(.25,dt)+380*dt;const x0=p.x,y0=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
+   g.globalAlpha=Math.min(1,p.l/p.L*1.6);g.strokeStyle=p.col;g.lineWidth=p.sz;g.beginPath();g.moveTo(x0-p.vx*.02,y0-p.vy*.02);g.lineTo(p.x,p.y);g.stroke()}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  // light column out of the open box
+  const ca=t<CO?0:(t<CO+.25?(t-CO)/.25:Math.max(.3,1-(t-CO-.25)*.5));col.style.cssText=`left:${G.cx}px;top:${G.seam-H*.75}px;height:${H*.75}px;width:${G.w*.72}px;opacity:${ca}`;
+  // the watch, sitting inside the open box (its lower part hidden behind the front wall)
+  const we=t<CO+.05?0:1-Math.pow(1-Math.min(1,(t-CO-.05)/.6),3),ww=G.w*.74;
+  wn.style.cssText=`left:${G.cx}px;top:${G.seam-ww*1.25}px;width:${G.w*.92}px;height:${ww*1.25+3}px;opacity:${we}`;
+  im.style.cssText=`width:${ww}px;bottom:${-ww*.16}px;transform:translateX(-50%) translateY(${(1-we)*14}px) scale(${.8+.2*we})`;
+  // camera: push into the box, then a slow drift closer
+  const z=t<CO?1:1+.62*(1-Math.pow(1-Math.min(1,(t-CO)/.9),3))+.16*Math.min(1,Math.max(0,(t-CO-.9)/1.6)),k=(z-1)/.78,ox=G.cx,oy=G.seam-G.w*.15;
+  STG.style.transform=`translate(${(W/2-ox)*k}px,${(H*.44-oy)*k}px) translate(${ox}px,${oy}px) scale(${z}) translate(${-ox}px,${-oy}px)`};
  function frame(now){if(done)return;const dt=Math.min(.05,(now-last)/1000);last=now;let t=(now-t0)/1000;
   // 1) closed box spins, then settles facing front
   // closed-form spin: ease in, one constant speed, then a smooth deceleration through the last turn that lands exactly
   // on the opening angle (10 deg off frontal) at T_BEAM, so the beam fires the moment it straightens
+  if(NOROUL){const u=Math.min(1,t/1.4),e=1-Math.pow(1-u,3);spin=-1.7*(1-e);box._rotY=spin;box._front=true;box._rz=0;box._rx=0}else
   {const TB=T_BEAM-1.1,TD=1.1,FR=-10*Math.PI/180,V=(5*Math.PI*2+FR)/(TB-.25+TD/2);
    if(t<.5)spin=V*t*t;else if(t<TB)spin=V*(t-.25);else if(t<T_BEAM){const u=(t-TB)/TD;spin=V*(TB-.25)+V*TD*(u-u*u/2)}else spin=5*Math.PI*2+FR;
    box._rotY=spin;box._front=t>=T_SHAKE;
    if(t<TB){box._rz=Math.sin(t*3.2)*.045*Math.min(1,t*2);box._rx=Math.sin(t*2.4+1)*.03;if(!box.classList.contains('hop'))box.classList.add('hop')}
    else{box.classList.remove('hop');box._rz=(box._rz||0)*Math.max(0,1-dt*6);box._rx=(box._rx||0)*Math.max(0,1-dt*6)}}
+  // cinematic opening (no roulette)
+  if(NOROUL&&phase===0)phase=10;
+  if(phase===10){cineAt(t,dt);if(t>=T_LOCK){phase=4;TEN&&TEN.cut();TEN=null;SFX.reveal(win.tier);rv.style.setProperty('--rc',RC[win.tier]);try{navigator.vibrate&&navigator.vibrate([20,40,40])}catch(e){}}}
+  if(NOROUL&&phase===4)cineAt(t,dt);
   // 2) a small tremble
   if(phase===0&&t>=T_OPEN){phase=1}
   // 3) it opens, light pours out, particles start rising
   if(phase===1&&t>=T_OPEN){phase=1.5;box.classList.remove('tremble','charge');box.classList.add('lidopen');SFX.open()}
   if(phase===1.5&&t>=T_BEAM){phase=2;centre();$('#hPad').classList.add('on');beam.classList.add('on');$('#hBeamB').classList.add('on');emit=2.2;rv.classList.add('holo-on');$('#hGlow').classList.add('on');SFX.charge&&SFX.charge()}
-  // 4-NOROUL) the won watch rises out of the box and zooms in (no roulette)
-  if(NOROUL&&phase===2&&t>=T_HOLO){phase=3.5;riseGo()}
-  if(phase===3.5){riseAt(t);if(TEN&&t>=T_CUT){TEN.cut();TEN=null;SFX.brake()}
-   if(t>=T_LOCK){phase=4;TEN&&TEN.cut();TEN=null;SFX.reveal(win.tier);try{window.MBConfetti&&MBConfetti()}catch(e){}rv.style.setProperty('--rc',RC[win.tier]);emit=4;try{navigator.vibrate&&navigator.vibrate([20,40,40])}catch(e){}}}
-  if(NOROUL&&phase===4&&t<T_CLOSE)riseAt(t);
   // 4) holograms project out of the open box and cycle
   if(phase===2&&t>=T_HOLO){if(CV_OK&&t<T_HOLO+EMD){try{holo.style.transition='none';holo.style.opacity='0';HC.style.animation='none';layStrip(P0);holo.classList.add('on');cvGeom();CV_ON=true;holo.classList.add('cv');drawCv(P0);emSetup();phase=2.5}catch(e){emEnd();phase=2.9}}else phase=2.9}
   if(phase===2.5){if(t>=T_HOLO+EMD){emEnd();phase=3}else drawEm(t)}
@@ -2329,10 +2371,10 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
   if(phase===5&&t>=T_DONE){phase=6;emit=0;finish();return}
   motes(dt);requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
- rv.onclick=e=>{if(phase<4&&!e.target.closest('.rv-detail')){if(phase<2){box.classList.remove('tremble','charge');box.classList.add('lidopen');$('#hPad').classList.add('on');beam.classList.add('on');$('#hBeamB').classList.add('on');emit=2.2;rv.classList.add('holo-on');if(NOROUL){phase=2}else{holo.classList.add('on');phase=3}}box._tgt=Math.round(spin/(Math.PI*2))*Math.PI*2-10*Math.PI/180;spin=box._tgt;box._rotY=spin;t0=performance.now()-T_LOCK*1000;k=seq.length;TEN&&TEN.cut();TEN=null}};
+ rv.onclick=e=>{if(NOROUL){if(phase<4&&!e.target.closest('.rv-detail')){t0=performance.now()-T_LOCK*1000;TEN&&TEN.cut();TEN=null}return}if(phase<4&&!e.target.closest('.rv-detail')){if(phase<2){box.classList.remove('tremble','charge');box.classList.add('lidopen');$('#hPad').classList.add('on');beam.classList.add('on');$('#hBeamB').classList.add('on');emit=2.2;rv.classList.add('holo-on');if(NOROUL){phase=2}else{holo.classList.add('on');phase=3}}box._tgt=Math.round(spin/(Math.PI*2))*Math.PI*2-10*Math.PI/180;spin=box._tgt;box._rotY=spin;t0=performance.now()-T_LOCK*1000;k=seq.length;TEN&&TEN.cut();TEN=null}};
  let CU=null,INFO=null;
  // one continuous move: the chosen watch flies from the hologram straight to its place on the watch page, then the page text fades in
- function closeup(){const im=NOROUL?rise:holo.querySelector('.hlay.cur img'),r=im.getBoundingClientRect(),sr=rv.getBoundingClientRect();
+ function closeup(){const im=NOROUL?$('#cnImg'):holo.querySelector('.hlay.cur img'),r=im.getBoundingClientRect(),sr=rv.getBoundingClientRect();
    const info=document.createElement('div');info.className='rv-detail';info.style.setProperty('--rc',RC[win.tier]);
    info.classList.add('mbx-rv');info.innerHTML=`<div class="mbx-big"><img class="dimg" id="dImg" src="${win.img}" alt="${esc(win.brand)} ${esc(win.model)}"></div>
     ${rar(win.tier)}<div class="mbx-brand">${esc(win.brand)}</div><div class="mbx-price">${money(win.price)}</div><div class="mbx-model">${esc(win.model)}</div>
@@ -2342,7 +2384,7 @@ function openBox(bi){const b=BOXES[bi];scr.scrollTop=0;const GIFT=window.__giftF
    const di=info.querySelector('#dImg');di.style.visibility='hidden';const fr=di.getBoundingClientRect();
   CU=document.createElement('img');CU.className='rv-close';CU.src=win.img;CU.alt='';
   const kk=sr.width/rv.offsetWidth||1;CU.style.cssText=`left:${(r.left-sr.left)/kk}px;top:${(r.top-sr.top)/kk}px;width:${r.width/kk}px;height:${r.height/kk}px`;rv.appendChild(CU);
-  if(NOROUL)rise.style.opacity='0';holo.classList.add('gone');beam.classList.remove('on');$('#hBeamB').classList.remove('on');$('#hPad').classList.remove('on');$('#hGlow').classList.remove('on');emit=0;
+  if(NOROUL){$('#cnWin').style.visibility='hidden';STG.style.transition='opacity .55s';STG.style.opacity='0'}holo.classList.add('gone');beam.classList.remove('on');$('#hBeamB').classList.remove('on');$('#hPad').classList.remove('on');$('#hGlow').classList.remove('on');emit=0;
   box.style.transition='opacity .55s';box.style.opacity=0;for(const c of [pc,pcB]){c.style.transition='opacity .55s';c.style.opacity=0}
   void CU.offsetWidth;const E='1.15s cubic-bezier(.45,0,.2,1)';
   CU.style.transition=`left ${E},top ${E},width ${E},height ${E}`;
